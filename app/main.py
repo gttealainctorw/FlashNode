@@ -52,12 +52,12 @@ def run():
     from PySide6.QtWidgets import QApplication
 
     from app.controller import AppController
-    from app.security import check
+    from app.security import harden_process
     from app.ui.icons import app_icon
     from app.ui.main_window import MainWindow
     from app.ui.theme import apply_theme
 
-    check()
+    harden_process()
 
     if sys.platform == "win32":
         # Give the process its own taskbar identity so the window icon is used

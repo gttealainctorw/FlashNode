@@ -3,6 +3,8 @@
 import io
 import subprocess
 import sys
+import threading
+import time
 import unittest
 from contextlib import redirect_stdout
 from unittest import mock
@@ -60,6 +62,108 @@ class MarkerLoggerTest(unittest.TestCase):
         self.assertEqual(buffer.getvalue().count("@@ERROR INTERNAL"), 3)
 
 
+class FakeEsp:
+    """Stands in for esptool's ESPLoader: any attribute can be made to fail."""
+
+    CHIP_NAME = "ESP32"
+
+    def __init__(self, fail=(), flash_id=0x1640EF):
+        self.fail = set(fail)
+        self._flash_id = flash_id
+
+    def _maybe(self, name, value):
+        if name in self.fail:
+            raise RuntimeError(f"{name} failed")
+        return value
+
+    def read_mac(self, mac_type):
+        assert mac_type == "BASE_MAC"
+        return self._maybe("read_mac", (0xAA, 0xBB, 0xCC, 0x00, 0x11, 0x02))
+
+    def get_chip_description(self):
+        return self._maybe("get_chip_description", "ESP32-D0WD-V3 (revision v3.1)")
+
+    def get_major_chip_version(self):
+        return self._maybe("get_major_chip_version", 3)
+
+    def get_minor_chip_version(self):
+        return 1
+
+    def get_chip_features(self):
+        return self._maybe("get_chip_features", ["Wi-Fi", "BT", "Dual Core"])
+
+    def get_crystal_freq(self):
+        return self._maybe("get_crystal_freq", 40)
+
+    def flash_id(self):
+        return self._maybe("flash_id", self._flash_id)
+
+    def detected_flash_size(self):
+        """What esptool.cmds.detect_flash_size returns for this fake (see ChipInfoTest.setUp)."""
+        return self._maybe("flash_id", "4MB")
+
+
+class ChipInfoTest(unittest.TestCase):
+    def setUp(self):
+        # The helper reads the flash size through esptool's own attach_flash + detect_flash_size.
+        self.calls = []
+        attach = mock.patch("esptool.cmds.attach_flash", side_effect=lambda esp: self.calls.append("attach"))
+        detect = mock.patch("esptool.cmds.detect_flash_size",
+                            side_effect=lambda esp: (self.calls.append("detect"), esp.detected_flash_size())[1])
+        attach.start()
+        detect.start()
+        self.addCleanup(attach.stop)
+        self.addCleanup(detect.stop)
+
+    def test_all_fields(self):
+        info = dict(esptool_helper._collect_chip_info(FakeEsp()))
+        self.assertEqual(info["@@MAC"], "aa:bb:cc:00:11:02")
+        self.assertEqual(info["@@REVISION"], "v3.1")
+        self.assertEqual(info["@@FEATURES"], "Wi-Fi,BT,Dual Core")
+        self.assertEqual(info["@@CRYSTAL"], "40MHz")
+        self.assertEqual(info["@@FLASH_SIZE"], "4MB")
+        self.assertEqual(info["@@DESCRIPTION"], "ESP32-D0WD-V3 (revision v3.1)")
+
+    def test_each_field_fails_independently(self):
+        for failing in ("read_mac", "get_chip_description", "get_major_chip_version",
+                        "get_chip_features", "get_crystal_freq", "flash_id"):
+            with self.subTest(failing=failing):
+                info = dict(esptool_helper._collect_chip_info(FakeEsp(fail=[failing])))
+                self.assertEqual(len(info), 5)
+
+    def test_flash_is_attached_before_its_size_is_read(self):
+        # In ROM mode the SPI flash must be attached first, or the JEDEC id can be garbage.
+        self.assertEqual(esptool_helper._read_flash_size(FakeEsp()), "4MB")
+        self.assertEqual(self.calls, ["attach", "detect"])
+
+    def test_run_chip_id_emits_markers_and_survives_reset_failure(self):
+        esp = FakeEsp()
+        esp.hard_reset = mock.Mock(side_effect=RuntimeError("no reset"))
+        esp._port = mock.Mock()
+        buffer = io.StringIO()
+        with mock.patch("esptool.cmds.detect_chip", return_value=esp), redirect_stdout(buffer):
+            code = esptool_helper.main(["chip-id", "--port", "COM3"])
+        lines = buffer.getvalue().splitlines()
+        self.assertEqual(code, esptool_helper.EXIT_OK)
+        self.assertEqual(lines[0], "@@CHIP ESP32")
+        self.assertIn("@@MAC aa:bb:cc:00:11:02", lines)
+        self.assertIn("@@FLASH_SIZE 4MB", lines)
+        esp._port.close.assert_called_once()
+
+    def test_markers_parse_back_through_detect_chip(self):
+        from app import detect_chip
+
+        esp = FakeEsp()
+        esp.hard_reset = mock.Mock()
+        esp._port = mock.Mock()
+        buffer = io.StringIO()
+        with mock.patch("esptool.cmds.detect_chip", return_value=esp), redirect_stdout(buffer):
+            esptool_helper.main(["chip-id", "--port", "COM3"])
+        result = detect_chip.classify(buffer.getvalue())
+        self.assertEqual((result.chip, result.mac, result.flash_size), ("esp32", "aa:bb:cc:00:11:02", 4 * 1024 * 1024))
+        self.assertEqual(result.features, ("Wi-Fi", "BT", "Dual Core"))
+
+
 class HelperProcessTest(unittest.TestCase):
     """Runs the real helper as a subprocess exactly like the application does."""
 
@@ -93,6 +197,47 @@ class HelperProcessTest(unittest.TestCase):
             result = toolchain.run_helper(["version"], timeout=1.5)
         self.assertEqual(result.error_kind, "TIMEOUT")
         self.assertEqual(toolchain.active_count(), 0)
+
+    def test_cancel_kills_a_running_child(self):
+        cmd = [sys.executable, "-c", "import time; print('started', flush=True); time.sleep(30)"]
+        cancel = threading.Event()
+        lines = []
+
+        def on_line(line):
+            lines.append(line)
+            cancel.set()                       # the "user" presses Stop once the child is running
+
+        started = time.monotonic()
+        with mock.patch.object(toolchain, "helper_command", return_value=cmd):
+            result = toolchain.run_helper(["version"], on_line, cancel=cancel)
+        self.assertLess(time.monotonic() - started, 15)
+        self.assertEqual(lines, ["started"])
+        self.assertEqual(result.error_kind, "CANCELLED")
+        self.assertFalse(result.ok)
+        self.assertEqual(toolchain.active_count(), 0)
+
+    def test_cancel_set_from_another_thread(self):
+        cmd = [sys.executable, "-c", "import time; time.sleep(30)"]
+        cancel = threading.Event()
+        threading.Timer(0.5, cancel.set).start()
+        with mock.patch.object(toolchain, "helper_command", return_value=cmd):
+            result = toolchain.run_helper(["version"], cancel=cancel)
+        self.assertEqual(result.error_kind, "CANCELLED")
+        self.assertEqual(toolchain.active_count(), 0)
+
+    def test_already_cancelled_never_starts_a_process(self):
+        cancel = threading.Event()
+        cancel.set()
+        with mock.patch.object(toolchain, "helper_command") as command:
+            result = toolchain.run_helper(["version"], cancel=cancel)
+        command.assert_not_called()
+        self.assertEqual(result.error_kind, "CANCELLED")
+
+    def test_unused_cancel_event_does_not_interfere(self):
+        cmd = [sys.executable, "-c", "print('ok')"]
+        with mock.patch.object(toolchain, "helper_command", return_value=cmd):
+            result = toolchain.run_helper(["version"], cancel=threading.Event())
+        self.assertTrue(result.ok)
 
     def test_launch_failure_is_reported_not_raised(self):
         with mock.patch.object(toolchain, "helper_command", return_value=["definitely-not-a-program.exe"]):

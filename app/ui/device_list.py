@@ -1,17 +1,19 @@
-"""Device list: one selectable row per serial port with chip, status and progress.
+"""Device list: one selectable row per serial port with chip, board details, stage and progress.
 
 Row state machine (``state`` property, styled in theme.py)::
 
-    idle      discovered; status tells whether it can be flashed
-              ("Identifying…", "Ready", "Unsupported", "Unavailable")
-    queued    part of a job, waiting for a flash slot
-    busy      connecting / downloading firmware / erasing (indeterminate bar)
-    flashing  writing, with a percentage
-    done      job finished successfully
-    error     job failed (row keeps the last progress)
+    idle       discovered; status tells whether it can be flashed
+               ("Identifying…", "Ready", "Unsupported", "Unavailable", "Incompatible firmware")
+    queued     part of a job, waiting for a flash slot
+    busy       connecting / downloading firmware / backing up / erasing (indeterminate bar)
+    flashing   writing, with a percentage
+    done       job finished successfully
+    error      job failed (row keeps the last progress)
+    cancelled  job stopped by the user before this board finished
 
-Selection is allowed in idle/done/error and disabled for every row while a job
-runs, because the job is global.
+Selection is allowed in idle/done/error/cancelled and disabled for every row
+while a job runs, because the job is global. A row whose chip cannot take the
+selected custom firmware is flagged ``compat="false"`` and cannot be selected.
 """
 
 from PySide6.QtCore import Qt, Signal
@@ -20,22 +22,27 @@ from PySide6.QtWidgets import (
 )
 
 from app import chips
+from app.ui.boardinfo import board_line, board_tooltip, usb_bridge_name
 from app.ui.components import (
     Badge, Button, Checkbox, ElidedLabel, EmptyState, ProgressBar, StatusDot,
     set_style_property,
 )
+from app.ui.components.stage_indicator import StageIndicator
 from app.ui.theme import Sizes, Spacing
 
 DETECTING = "detecting..."   # sentinel used by the controller before the chip is known
+INCOMPATIBLE = "Incompatible firmware"
 
 # Status text -> (tone, state)
 _FIXED_STATUS = {
     "queued": ("warning", "queued"),
     "connecting": ("primary", "busy"),
+    "backing up": ("primary", "busy"),
     "erasing": ("primary", "busy"),
     "writing": ("primary", "busy"),
     "done": ("success", "done"),
     "error": ("error", "error"),
+    "cancelled": ("warning", "cancelled"),
 }
 
 
@@ -51,20 +58,34 @@ def status_style(text: str) -> tuple[str, str]:
     return "neutral", "idle"
 
 
+def _percent(text: str) -> int | None:
+    """``"Flashing 73%"`` -> 73."""
+    digits = "".join(ch for ch in text if ch.isdigit())
+    return int(digits) if digits else None
+
+
 class DeviceRow(QFrame):
     """A single device. Click anywhere on the row to toggle selection."""
 
     toggled = Signal(str, bool)   # port, selected
 
-    def __init__(self, port: str, description: str, chip: str | None, parent=None):
+    def __init__(self, port: str, description: str, chip: str | None, usb: str = "", parent=None):
         super().__init__(parent)
         self.port = port
         self.chip: str | None = None
+        self.description = description or ""
+        self.usb = usb
+        self.details: dict = {}
         self._idle_status: tuple[str, str] = ("Identifying…", "neutral")
+        self._unavailable: tuple[str, str] | None = None     # chip_error label/detail
+        self._custom_mode = False
+        self._incompat_reason: str | None = None
+        self._selection_allowed = True
         self.setFixedHeight(Sizes.ROW)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setProperty("selected", False)
         self.setProperty("state", "idle")
+        self.setProperty("compat", "true")
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(Spacing.LG, 0, Spacing.LG, 0)
@@ -72,28 +93,49 @@ class DeviceRow(QFrame):
 
         self.checkbox = Checkbox()
         self.checkbox.setToolTip("Include this device in the next flash job")
+        self.checkbox.setAccessibleName(f"Select {port}")
         self.checkbox.toggled.connect(self._on_checkbox_toggled)
 
         identity = QVBoxLayout()
         identity.setContentsMargins(0, 0, 0, 0)
-        identity.setSpacing(1)
+        identity.setSpacing(3)
+        first = QHBoxLayout()
+        first.setContentsMargins(0, 0, 0, 0)
+        first.setSpacing(Spacing.SM)
         self.port_label = QLabel(port)
         self.port_label.setObjectName("port")
-        self.description_label = ElidedLabel(description or "Serial device")
-        self.description_label.setObjectName("description")
-        identity.addWidget(self.port_label)
-        identity.addWidget(self.description_label)
-
+        self.port_label.setMinimumWidth(52)
         self.chip_badge = Badge("", "neutral")
-        self.chip_badge.setFixedWidth(104)
+        first.addWidget(self.port_label)
+        first.addWidget(self.chip_badge)
+        first.addStretch(1)
+        self.description_label = ElidedLabel("")
+        self.description_label.setObjectName("description")
+        identity.addStretch(1)
+        identity.addLayout(first)
+        identity.addWidget(self.description_label)
+        identity.addStretch(1)
 
+        # Stage markers above the progress bar; both keep their space while hidden
+        # so idle and active rows line up.
+        self.stages = StageIndicator()
         self.progress = ProgressBar("primary")
-        self.progress.setFixedWidth(160)
-        self.progress.setVisible(False)
-        # Keep the column reserved while hidden so idle and active rows align
-        policy = self.progress.sizePolicy()
-        policy.setRetainSizeWhenHidden(True)
-        self.progress.setSizePolicy(policy)
+        for widget in (self.stages, self.progress):
+            widget.setVisible(False)
+            policy = widget.sizePolicy()
+            policy.setRetainSizeWhenHidden(True)
+            widget.setSizePolicy(policy)
+        track = QVBoxLayout()
+        track.setContentsMargins(0, 0, 0, 0)
+        track.setSpacing(Spacing.SM)
+        track.addStretch(1)
+        track.addWidget(self.stages)
+        track.addWidget(self.progress)
+        track.addStretch(1)
+        track_host = QWidget()
+        track_host.setLayout(track)
+        track_host.setFixedWidth(164)
+        self._track_host = track_host
 
         status = QHBoxLayout()
         status.setContentsMargins(0, 0, 0, 0)
@@ -102,17 +144,17 @@ class DeviceRow(QFrame):
         self.status_text = QLabel("")
         self.status_text.setObjectName("statusText")
         self.status_text.setProperty("tone", "neutral")
-        self.status_text.setFixedWidth(112)
+        self.status_text.setFixedWidth(136)
         status.addWidget(self.status_dot)
         status.addWidget(self.status_text)
 
         layout.addWidget(self.checkbox)
         layout.addLayout(identity, 1)
-        layout.addWidget(self.chip_badge)
-        layout.addWidget(self.progress)
+        layout.addWidget(track_host)
         layout.addLayout(status)
 
         self.set_chip(chip)
+        self._render_details()
 
     # -- selection --------------------------------------------------------
 
@@ -123,8 +165,14 @@ class DeviceRow(QFrame):
         self.checkbox.setChecked(selected)
 
     def set_selection_enabled(self, enabled: bool) -> None:
-        self.checkbox.setEnabled(enabled)
-        self.setCursor(Qt.CursorShape.PointingHandCursor if enabled else Qt.CursorShape.ArrowCursor)
+        """Job lock: False while a job runs. Incompatible rows stay disabled either way."""
+        self._selection_allowed = enabled
+        self._sync_selection_state()
+
+    def _sync_selection_state(self) -> None:
+        usable = self._selection_allowed and self._incompat_reason is None
+        self.checkbox.setEnabled(usable)
+        self.setCursor(Qt.CursorShape.PointingHandCursor if usable else Qt.CursorShape.ArrowCursor)
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton and self.checkbox.isEnabled():
@@ -140,11 +188,80 @@ class DeviceRow(QFrame):
     # -- device identity --------------------------------------------------
 
     def set_description(self, description: str) -> None:
-        self.description_label.setText(description or "Serial device")
+        self.description = description or ""
+        self._render_details()
+
+    def set_usb(self, usb: str) -> None:
+        if usb != self.usb:
+            self.usb = usb
+            self._render_details()
+
+    def set_details(self, *, mac: str = "", flash_size: int | None = None, revision: str = "",
+                    features: tuple[str, ...] = (), crystal: str = "", chip_description: str = "") -> None:
+        """Board information reported by chip identification (all optional)."""
+        self.details = {"mac": mac, "flash_size": flash_size, "revision": revision,
+                        "features": tuple(features), "crystal": crystal,
+                        "chip_description": chip_description}
+        self._render_details()
+        self._refresh_identity()
+
+    def _render_details(self) -> None:
+        d = self.details
+        self.description_label.setText(
+            board_line(self.usb, d.get("flash_size"), d.get("mac", ""), self.description or "Serial device"))
+        tip = board_tooltip(self.port, self.description, d.get("mac", ""), d.get("flash_size"),
+                            d.get("revision", ""), d.get("features", ()), d.get("crystal", ""), self.usb)
+        self.port_label.setToolTip(tip)
+        self.description_label.setToolTip(tip)
 
     def set_chip(self, chip: str | None) -> None:
         """Chip identified (or DETECTING/None while unknown)."""
         self.chip = chip if chip and chip != DETECTING else None
+        self._unavailable = None
+        self._refresh_identity()
+
+    def set_chip_error(self, label: str, detail: str = "") -> None:
+        """Identification failed (port busy, no response, unknown chip…)."""
+        self.chip = None
+        self._unavailable = (label, detail)
+        self._refresh_identity()
+
+    def set_firmware_mode(self, custom: bool) -> None:
+        """Custom firmware changes what "ready" means: any identified chip can be a target."""
+        if custom != self._custom_mode:
+            self._custom_mode = custom
+            self._refresh_identity()
+
+    def set_compat(self, reason: str | None) -> None:
+        """Mark the row as unable to take the selected firmware (`reason` explains why) or clear it."""
+        if reason == self._incompat_reason:
+            return
+        self._incompat_reason = reason
+        set_style_property(self, "compat", "true" if reason is None else "false")
+        tip = ("" if reason is None else f"{INCOMPATIBLE}: {reason}")
+        self.setToolTip(tip)
+        self.checkbox.setToolTip(tip or "Include this device in the next flash job")
+        if reason is not None and self.checkbox.isChecked():
+            self.checkbox.setChecked(False)
+        self._sync_selection_state()
+        self._refresh_identity()
+
+    @property
+    def incompatible(self) -> bool:
+        return self._incompat_reason is not None
+
+    @property
+    def incompat_reason(self) -> str | None:
+        return self._incompat_reason
+
+    def _refresh_identity(self) -> None:
+        """Badge and idle status derived from chip / error / firmware compatibility."""
+        if self._unavailable is not None:
+            label, detail = self._unavailable
+            self.chip_badge.set_content(label, "warning")
+            self.chip_badge.setToolTip(detail or label)
+            self._set_idle_status("Unavailable", "warning")
+            return
         if self.chip is None:
             self.chip_badge.set_content("Detecting…", "neutral")
             self.chip_badge.setToolTip("Identifying the chip with esptool")
@@ -153,21 +270,20 @@ class DeviceRow(QFrame):
 
         info = chips.CHIPS.get(self.chip)
         label = chips.chip_label(self.chip)
-        if info is not None and info.flashable:
+        chip_tip = self.details.get("chip_description", "")
+        catalog_ok = info is not None and info.flashable
+        if self._incompat_reason is not None:
             self.chip_badge.set_content(label, "info")
-            self.chip_badge.setToolTip("")
+            self.chip_badge.setToolTip(chip_tip)
+            self._set_idle_status(INCOMPATIBLE, "warning")
+        elif catalog_ok or self._custom_mode:
+            self.chip_badge.set_content(label, "info")
+            self.chip_badge.setToolTip(chip_tip)
             self._set_idle_status("Ready", "neutral")
         else:
             self.chip_badge.set_content(label, "warning")
             self.chip_badge.setToolTip("No MicroPython image is configured for this chip")
             self._set_idle_status("Unsupported", "warning")
-
-    def set_chip_error(self, label: str, detail: str = "") -> None:
-        """Identification failed (port busy, no response, unknown chip…)."""
-        self.chip = None
-        self.chip_badge.set_content(label, "warning")
-        self.chip_badge.setToolTip(detail or label)
-        self._set_idle_status("Unavailable", "warning")
 
     def _set_idle_status(self, text: str, tone: str) -> None:
         """Remember the idle status; show it now unless a job state is active."""
@@ -176,6 +292,10 @@ class DeviceRow(QFrame):
             self._apply_status(text, tone, "idle")
 
     # -- job state --------------------------------------------------------
+
+    def set_job_options(self, backup: bool, erase: bool) -> None:
+        """Which optional stages the upcoming job runs (shown by the stage markers)."""
+        self.stages.set_options(backup, erase)
 
     def set_status(self, text: str) -> None:
         tone, state = status_style(text)
@@ -188,9 +308,11 @@ class DeviceRow(QFrame):
         set_style_property(self.status_text, "tone", tone)
         self.status_dot.set_tone(tone)
         set_style_property(self, "state", state)
+        self._update_stages(text, state)
 
         bar = self.progress
         bar.setVisible(state != "idle")
+        self.stages.setVisible(state != "idle")
         if state == "idle":
             bar.set_determinate()
             bar.reset_value()
@@ -211,6 +333,31 @@ class DeviceRow(QFrame):
         elif state == "error":
             bar.set_tone("error")
             bar.set_determinate()
+        elif state == "cancelled":
+            bar.set_tone("warning")
+            bar.set_determinate()
+
+    def _update_stages(self, text: str, state: str) -> None:
+        """Drive the stage markers from the status strings."""
+        t = text.strip().lower()
+        if state in ("idle", "queued"):
+            self.stages.reset()
+        elif state == "busy":
+            if t == "backing up":
+                self.stages.advance("backup")
+            elif t == "erasing":
+                self.stages.advance("erase")
+            elif t == "writing":
+                self.stages.advance("write")
+        elif state == "flashing":
+            pct = _percent(t)
+            self.stages.advance("verify" if pct is not None and pct >= 100 else "write")
+        elif state == "done":
+            self.stages.finish()
+        elif state == "error":
+            self.stages.fail()
+        elif state == "cancelled":
+            self.stages.cancel()
 
     def set_progress(self, value: int) -> None:
         self.progress.set_determinate()
@@ -228,6 +375,7 @@ class DeviceList(QWidget):
         super().__init__(parent)
         self.rows: dict[str, DeviceRow] = {}
         self._selection_enabled = True
+        self._custom_mode = False
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -263,12 +411,14 @@ class DeviceList(QWidget):
 
     # -- population -------------------------------------------------------
 
-    def set_devices(self, ports: list[dict], chips_known: dict[str, str]) -> None:
-        """Sync rows with `ports` (list of {device, description, hwid}).
+    def set_devices(self, ports: list[dict], chips_known: dict[str, str], infos: dict | None = None) -> None:
+        """Sync rows with `ports` (list of {device, description, hwid, vid, ...}).
 
         Existing rows are kept (with their selection and job state); new ports
-        get new rows; vanished ports are removed.
+        get new rows; vanished ports are removed. `infos` maps port -> board
+        details (a DetectionResult) for the secondary line.
         """
+        infos = infos or {}
         wanted = [info["device"] for info in ports]
         for port in list(self.rows):
             if port not in wanted:
@@ -278,17 +428,22 @@ class DeviceList(QWidget):
 
         for index, info in enumerate(ports):
             port = info["device"]
+            usb = usb_bridge_name(info.get("vid"))
             row = self.rows.get(port)
             if row is None:
-                row = DeviceRow(port, info.get("description", ""), chips_known.get(port, DETECTING))
+                row = DeviceRow(port, info.get("description", ""), chips_known.get(port, DETECTING), usb)
+                row.set_firmware_mode(self._custom_mode)
                 row.set_selection_enabled(self._selection_enabled)
                 row.toggled.connect(self._on_row_toggled)
                 self.rows[port] = row
             else:
+                row.set_usb(usb)
                 row.set_description(info.get("description", ""))
                 known = chips_known.get(port)
                 if known != row.chip:
                     row.set_chip(known or DETECTING)
+            if port in infos:
+                self.set_board_info(port, infos[port])
             # (Re)insert in port order; cheap, keeps widgets alive
             self.container_layout.removeWidget(row)
             self.container_layout.insertWidget(index, row)
@@ -321,6 +476,32 @@ class DeviceList(QWidget):
         if port in self.rows:
             self.rows[port].set_chip_error(label, detail)
 
+    def set_board_info(self, port: str, result) -> None:
+        """Show MAC / flash size / revision from a DetectionResult."""
+        row = self.rows.get(port)
+        if row is not None and result is not None:
+            row.set_details(mac=result.mac, flash_size=result.flash_size, revision=result.revision,
+                            features=result.features, crystal=result.crystal,
+                            chip_description=result.description)
+
+    def set_compat(self, port: str, reason: str | None) -> None:
+        if port in self.rows:
+            self.rows[port].set_compat(reason)
+            self.selection_changed.emit()          # the selectable count / selection may have changed
+
+    def selectable_count(self) -> int:
+        return sum(1 for row in self.rows.values() if not row.incompatible)
+
+    def set_firmware_mode(self, custom: bool) -> None:
+        self._custom_mode = custom
+        for row in self.rows.values():
+            row.set_firmware_mode(custom)
+
+    def set_job_options(self, ports: list[str], backup: bool, erase: bool) -> None:
+        for port in ports:
+            if port in self.rows:
+                self.rows[port].set_job_options(backup, erase)
+
     def set_status(self, port: str, text: str) -> None:
         if port in self.rows:
             self.rows[port].set_status(text)
@@ -340,8 +521,10 @@ class DeviceList(QWidget):
         return [port for port, row in self.rows.items() if row.is_selected()]
 
     def select_all(self) -> None:
+        """Select every row that can take part in a job (incompatible rows stay unchecked)."""
         for row in self.rows.values():
-            row.set_selected(True)
+            if not row.incompatible:
+                row.set_selected(True)
 
     def clear_selection(self) -> None:
         for row in self.rows.values():

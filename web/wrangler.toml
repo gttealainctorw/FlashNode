@@ -1,0 +1,4 @@
+# Cloudflare Pages project (direct upload / Git integration).
+name = "flashnode"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-01-01"

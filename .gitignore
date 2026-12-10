@@ -21,6 +21,12 @@ release/
 # Official MicroPython images downloaded on demand by the application
 # (see firmware/README.md); not part of the source tree.
 firmware/*.bin
+firmware/*.sha256
+firmware/*.part
+
+# --- Runtime state (source checkout uses the repo root as its data folder) -----
+settings.json
+settings.json.tmp
 
 # --- Local backups / scratch --------------------------------------------------
 backup_*.zip

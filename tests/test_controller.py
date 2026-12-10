@@ -1,17 +1,24 @@
 """AppController driving the real MainWindow with a deterministic fake backend."""
 
+import csv
+import os
+import tempfile
 import threading
 import time
 import unittest
+from pathlib import Path
 from unittest import mock
 
-from PySide6.QtWidgets import QMessageBox
+from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 from tests.helpers import process_events, qapp, wait_until
+from tests.imagegen import build_image
 
 from app import controller as controller_mod
+from app import settings as settings_mod
 from app import workers as workers_mod
 from app.detect_chip import DetectionResult
+from app.ui import theme
 from app.ui.main_window import MainWindow
 
 
@@ -27,9 +34,11 @@ class FakeBackend:
         self.flash_calls: list[str] = []
         self.release = threading.Event()             # when set, slow flashes may finish
         self.release.set()
+        self.flash_kwargs: dict[str, dict] = {}      # port -> options passed to flash()
+        self.block_until_cancel = False              # flashes run until the job's cancel event is set
 
-    def add(self, port, description="USB Serial Device", chip="esp32"):
-        self.ports.append({"device": port, "description": description, "hwid": ""})
+    def add(self, port, description="USB Serial Device", chip="esp32", **extra):
+        self.ports.append({"device": port, "description": description, "hwid": "", **extra})
         self.chips[port] = DetectionResult(chip) if isinstance(chip, str) else chip
         self.outcomes.setdefault(port, True)
 
@@ -43,8 +52,16 @@ class FakeBackend:
         self.detect_calls.append(port)
         return self.chips.get(port, DetectionResult(None, "NO_RESPONSE", "No serial data received."))
 
-    def flash(self, port, log_cb):
+    def flash(self, port, log_cb, **kwargs):
         self.flash_calls.append(port)
+        self.flash_kwargs[port] = kwargs
+        cancel = kwargs.get("cancel")
+        if self.block_until_cancel:
+            log_cb(f"[INFO] Erasing flash on {port}...")
+            while not (cancel is not None and cancel.is_set()):
+                time.sleep(0.01)
+            log_cb("[ERROR] Cancelled by user")
+            return False
         log_cb(f"[INFO] Erasing flash on {port}...")
         for pct in (0, 40, 100):
             time.sleep(self.flash_delay)
@@ -71,8 +88,11 @@ class ControllerTestCase(unittest.TestCase):
         ]
         for p in self.patches:
             p.start()
+        self.tmp = tempfile.TemporaryDirectory()      # settings.json must never land in the repo
+        self.addCleanup(self.tmp.cleanup)
+        self.settings_file = os.path.join(self.tmp.name, "settings.json")
         self.win = MainWindow()
-        self.ctl = controller_mod.AppController(self.win)
+        self.ctl = controller_mod.AppController(self.win, settings_path=self.settings_file)
         self.ctl.timer.setInterval(100)     # fast scans in tests
 
     def tearDown(self):
@@ -84,6 +104,15 @@ class ControllerTestCase(unittest.TestCase):
         process_events(50)
         for p in self.patches:
             p.stop()
+        theme.apply_theme(qapp(), "dark")     # a test may have switched the theme
+
+    def saved_settings(self):
+        return settings_mod.load(self.settings_file)
+
+    def write_bin(self, name, data):
+        path = Path(self.tmp.name) / name
+        path.write_bytes(data)
+        return str(path)
 
     # helpers
     def rows(self):
@@ -213,7 +242,8 @@ class FlashJobTest(ControllerTestCase):
         self.ctl.flash_selected()
         self.assertTrue(self.ctl.is_flashing)
         self.assertFalse(self.ctl.timer.isActive(), "scanner pauses during a job")
-        self.assertFalse(self.win.toolbar.flash_btn.isEnabled())
+        self.assertEqual(self.win.toolbar.flash_btn.text(), "Stop", "the Flash button becomes Stop")
+        self.assertTrue(self.win.toolbar.flash_btn.isEnabled())
         self.assertFalse(self.win.toolbar.rescan_btn.isEnabled())
         self.assertFalse(self.rows()[ports[0]].checkbox.isEnabled())
 

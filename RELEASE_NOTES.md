@@ -1,3 +1,85 @@
+# FlashNode 2.0.0
+
+Custom firmware, a safety gate in front of every write, verified downloads, a
+redesigned interface and a browser version.
+
+## Highlights
+
+* **Custom firmware**: flash a single `.bin` (the offset is suggested from the
+  image: merged image → 0x0, application → 0x10000, bootloader-first → the
+  chip's bootloader offset) or an ESP-IDF / PlatformIO build folder through its
+  `flasher_args.json`.
+* **Safety gate** before anything is written: the image header must name the
+  detected chip; parts must be 4 KiB aligned, must not overlap, must fit in the
+  board's flash and stay under 16 MiB; every file is re-hashed right before the
+  write. The check runs when you press *Flash* and again after the flasher's
+  own detection.
+* **Verified MicroPython downloads**: pinned SHA-256 (ESP32, ESP32-C3),
+  trust-on-first-use for ESP32-S2/S3, HTTPS only with no downgrade on redirect,
+  size cap, atomic install, re-hash of the cache before each use, retries with
+  backoff, one shared download when several boards need the same image.
+* **FlashNode Web** (`web/`): the same workflow in Chrome/Edge through Web
+  Serial and esptool-js — board card, MicroPython catalog or custom firmware,
+  validation, erase option, write speed with fallback, MD5 verify, serial
+  monitor / REPL, Spanish and English, offline PWA, strict CSP. Ready for
+  Cloudflare Pages or Netlify (`web/DEPLOY.md`).
+* **New desktop interface**: firmware panel (official / custom), light and dark
+  themes with WCAG AA contrast, device rows with MAC, flash size, USB bridge and
+  a Backup → Erase → Write → Verify → Done stage indicator, notifications,
+  collapsible panel for small windows.
+* **Job control**: *Stop* button (cancels every helper of the job; unfinished
+  boards end as *Cancelled*), write speed 115200 / 460800 / 921600 with
+  automatic fallback to 115200, optional full-flash **backup** before erasing,
+  *Erase flash first* toggle.
+* **Workshop mode**: boards plugged in after it is switched on are flashed
+  automatically, once each per session. It is never restored on restart.
+* **Reports**: *Export log* (`.txt`) and *Export report* (`.csv` with port,
+  chip, MAC, firmware, SHA-256, offsets, baud and result; spreadsheet formulas
+  neutralised).
+* **Board details** read during identification: MAC address, flash size,
+  revision, features, crystal.
+* Preferences are saved (validated JSON in the user data folder).
+
+## Fixes
+
+* **ESP32-S2**: the MicroPython image is now written at **0x1000**, where the
+  S2 ROM loads the bootloader from. 1.0.0 wrote it at 0x0 (S2 was not physically
+  validated in 1.0.0). A test now checks every catalog offset against esptool's
+  own bootloader offsets.
+* Concurrent flashes of boards with the same chip no longer download the
+  firmware into the same temporary file at the same time.
+* Multi-part writes report one continuous percentage instead of restarting at
+  0 for each part.
+
+## Security
+
+* The 1.0 "integrity check" that closed the application when the executable
+  was renamed was removed (it protected nothing). It is replaced by real
+  process hardening: on Windows the DLL search path is restricted to the
+  application folder and System32 (the PyInstaller bundle folder stays
+  registered; verified with a packaged build).
+* Serial port names are checked against an allowlist before esptool is started.
+* Build folders cannot reference files outside themselves.
+
+## Validation
+
+* 311 automated tests for the desktop application (was 71) and 110 for
+  FlashNode Web, none needing hardware.
+* The packaged application (PyInstaller one-folder) was built and started:
+  helper self-test, window start-up with the hardened DLL search path.
+* **Not yet validated on real hardware**: custom firmware, backup, fast baud
+  rates, cancellation, board details and FlashNode Web were tested with
+  automated tests and simulated boards only. Reports are very welcome.
+
+## Known limitations
+
+* ESP32-S2/S3 MicroPython images are trust-on-first-use until their SHA-256 is
+  pinned.
+* Unsigned executable and installer: SmartScreen may warn on first run.
+* FlashNode Web needs Chrome or Edge on a desktop.
+
+---
+
 # FlashNode 1.0.0
 
 First public release.

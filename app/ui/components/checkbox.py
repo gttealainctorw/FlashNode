@@ -46,7 +46,7 @@ class Checkbox(QAbstractButton):
             border = QColor(Colors.BORDER)
             mark = QColor(Colors.TEXT_DISABLED)
         elif checked:
-            fill = QColor(Colors.PRIMARY_HOVER if self._hover else Colors.PRIMARY)
+            fill = QColor(Colors.PRIMARY_SOLID_HOVER if self._hover else Colors.PRIMARY_SOLID)
             border = fill
             mark = QColor(Colors.TEXT_ON_PRIMARY)
         else:
@@ -59,7 +59,7 @@ class Checkbox(QAbstractButton):
         painter.drawRoundedRect(rect, 4, 4)
 
         if self.hasFocus():
-            painter.setPen(QPen(QColor(Colors.PRIMARY_BORDER), 1))
+            painter.setPen(QPen(QColor(Colors.PRIMARY), 1.5))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRoundedRect(rect.adjusted(-0.5, -0.5, 0.5, 0.5), 5, 5)
 

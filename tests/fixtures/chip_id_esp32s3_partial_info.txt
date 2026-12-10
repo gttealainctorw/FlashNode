@@ -1,0 +1,7 @@
+Connecting...
+@@CHIP ESP32-S3
+@@MAC 7c:df:a1:00:aa:bb
+@@FLASH_SIZE 8388608
+@@CRYSTAL
+@@REVISION
+@@FEATURES ,

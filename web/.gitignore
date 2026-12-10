@@ -1,0 +1,8 @@
+node_modules/
+dist/
+public/firmware/*.bin
+public/firmware/*.part
+public/firmware/catalog.json
+*.log
+.wrangler/
+.DS_Store

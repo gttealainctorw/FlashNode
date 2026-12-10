@@ -30,6 +30,30 @@ class ChipTableTest(unittest.TestCase):
         flashable = {c.id for c in chips.CHIPS.values() if c.flashable}
         self.assertEqual(flashable, set(FIRMWARE_URLS))
 
+    def test_image_id_and_bootloader_offset_match_esptool(self):
+        from esptool.targets import CHIP_DEFS
+
+        for chip_id, cls in CHIP_DEFS.items():
+            with self.subTest(chip=chip_id):
+                chip = chips.CHIPS[chip_id]
+                self.assertEqual(chip.image_chip_id, cls.IMAGE_CHIP_ID)
+                self.assertEqual(chip.bootloader_offset, cls.BOOTLOADER_FLASH_OFFSET)
+
+    def test_micropython_offset_is_the_bootloader_offset(self):
+        """MicroPython's generic images start with the bootloader (S2 lives at 0x1000, not 0)."""
+        from esptool.targets import CHIP_DEFS
+
+        for chip in chips.CHIPS.values():
+            if chip.flashable:
+                with self.subTest(chip=chip.id):
+                    self.assertEqual(chip.firmware_offset, CHIP_DEFS[chip.id].BOOTLOADER_FLASH_OFFSET)
+        self.assertEqual(chips.CHIPS["esp32s2"].firmware_offset, 0x1000)
+
+    def test_image_id_lookup(self):
+        self.assertEqual(chips.chip_from_image_id(9).id, "esp32s3")
+        self.assertEqual(chips.chip_from_image_id(0).id, "esp32")
+        self.assertIsNone(chips.chip_from_image_id(0xBEEF))
+
     def test_labels(self):
         self.assertEqual(chips.chip_label("esp32c6"), "ESP32-C6")
         self.assertEqual(chips.chip_label(None), "")

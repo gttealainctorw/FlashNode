@@ -1,0 +1,31 @@
+{
+  "name": "flashnode-web",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "FlashNode Web: flash ESP32 boards from the browser (Web Serial + esptool-js)",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "fetch-firmware": "node scripts/fetch-firmware.mjs",
+    "build": "npm run fetch-firmware && tsc && vite build",
+    "build:offline": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "make-icons": "node scripts/make-icons.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "esptool-js": "^0.7.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/w3c-web-serial": "^1.0.9",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

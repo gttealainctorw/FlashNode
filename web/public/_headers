@@ -1,0 +1,19 @@
+# Cloudflare Pages / Netlify headers (same file format).
+# Note: if several rules match a path, the values of the same header are merged,
+# so Cache-Control is only set by rules that never overlap.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: serial=(self), usb=(), camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/firmware/catalog.json
+  Cache-Control: public, max-age=300
+
+/sw.js
+  Cache-Control: no-cache

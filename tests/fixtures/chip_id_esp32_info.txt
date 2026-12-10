@@ -1,0 +1,9 @@
+Connecting....
+Detecting chip type... ESP32
+@@CHIP ESP32
+@@DESCRIPTION ESP32-D0WD-V3 (revision v3.1)
+@@MAC AA:BB:CC:00:11:22
+@@REVISION v3.1
+@@FEATURES Wi-Fi,BT,Dual Core,240MHz,Vref calibration in eFuse,Coding Scheme None
+@@CRYSTAL 40MHz
+@@FLASH_SIZE 4MB

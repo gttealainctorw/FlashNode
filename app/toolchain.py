@@ -24,7 +24,7 @@ _active_lock = threading.Lock()
 @dataclass
 class HelperResult:
     returncode: int
-    error_kind: str | None = None       # PORT_BUSY, PORT, NO_RESPONSE, UNKNOWN_CHIP, SERIAL, FATAL, INTERNAL, TIMEOUT, LAUNCH
+    error_kind: str | None = None       # PORT_BUSY, PORT, NO_RESPONSE, UNKNOWN_CHIP, SERIAL, FATAL, INTERNAL, TIMEOUT, LAUNCH, CANCELLED
     error_message: str = ""
     markers: dict[str, str] = field(default_factory=dict)   # last value seen for @@CHIP etc.
 
@@ -50,14 +50,21 @@ def _popen_kwargs() -> dict:
 
 
 def run_helper(args: list[str], on_line: Callable[[str], None] | None = None,
-               timeout: float | None = None) -> HelperResult:
+               timeout: float | None = None,
+               cancel: threading.Event | None = None) -> HelperResult:
     """Run the helper, forwarding each output line to ``on_line``.
 
     Marker lines (``@@…``) are interpreted and *also* forwarded, so callers can
     keep their own logging. ``timeout`` (seconds) kills the child when exceeded;
-    flashing callers pass None because a slow write is not an error.
+    flashing callers pass None because a slow write is not an error. When ``cancel``
+    is set (before or during the run) the child is killed and the result has
+    ``error_kind="CANCELLED"``.
     """
     result = HelperResult(returncode=-1)
+    if cancel is not None and cancel.is_set():
+        result.error_kind = "CANCELLED"
+        result.error_message = "Cancelled by user"
+        return result
     try:
         proc = subprocess.Popen(helper_command(args), **_popen_kwargs())
     except OSError as exc:
@@ -78,6 +85,18 @@ def run_helper(args: list[str], on_line: Callable[[str], None] | None = None,
         timer.daemon = True
         timer.start()
 
+    finished = threading.Event()
+    cancelled = threading.Event()
+    if cancel is not None:
+        def _watch():
+            while not finished.is_set():
+                if cancel.wait(0.05):
+                    if not finished.is_set():
+                        cancelled.set()
+                        proc.kill()
+                    return
+        threading.Thread(target=_watch, daemon=True, name="helper-cancel").start()
+
     try:
         assert proc.stdout is not None
         for raw in proc.stdout:
@@ -89,6 +108,7 @@ def run_helper(args: list[str], on_line: Callable[[str], None] | None = None,
                 on_line(line)
         proc.wait()
     finally:
+        finished.set()
         if timer:
             timer.cancel()
         if proc.stdout is not None:
@@ -97,7 +117,10 @@ def run_helper(args: list[str], on_line: Callable[[str], None] | None = None,
             _active.discard(proc)
 
     result.returncode = proc.returncode
-    if timed_out.is_set():
+    if cancelled.is_set():
+        result.error_kind = "CANCELLED"
+        result.error_message = "Cancelled by user"
+    elif timed_out.is_set():
         result.error_kind = "TIMEOUT"
         result.error_message = f"No result after {timeout:.0f} seconds"
     elif result.returncode != 0 and result.error_kind is None:

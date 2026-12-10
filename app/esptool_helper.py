@@ -9,6 +9,12 @@ Besides esptool's normal output, the helper prints marker lines the parent can
 parse deterministically:
 
     @@CHIP <esptool chip name>       (chip-id mode)
+    @@MAC <aa:bb:cc:dd:ee:ff>        (chip-id mode, each optional: a failed read just omits it)
+    @@FLASH_SIZE <e.g. 4MB>
+    @@REVISION <e.g. v3.1>
+    @@FEATURES <comma separated>
+    @@CRYSTAL <e.g. 40MHz>
+    @@DESCRIPTION <esptool chip description>
     @@PROGRESS <0-100>               (write-flash progress)
     @@ERROR <KIND> <message>         (KIND: PORT_BUSY, PORT, NO_RESPONSE, UNKNOWN_CHIP, SERIAL,
                                       FATAL, INTERNAL)
@@ -28,6 +34,12 @@ import traceback
 MARKER_CHIP = "@@CHIP"
 MARKER_PROGRESS = "@@PROGRESS"
 MARKER_ERROR = "@@ERROR"
+MARKER_MAC = "@@MAC"
+MARKER_FLASH_SIZE = "@@FLASH_SIZE"
+MARKER_REVISION = "@@REVISION"
+MARKER_FEATURES = "@@FEATURES"
+MARKER_CRYSTAL = "@@CRYSTAL"
+MARKER_DESCRIPTION = "@@DESCRIPTION"
 
 EXIT_OK = 0
 EXIT_SERIAL = 1
@@ -59,6 +71,46 @@ def _classify_fatal(message: str) -> str:
     if "Failed to autodetect chip type" in message:
         return "UNKNOWN_CHIP"
     return "FATAL"
+
+
+def _read_flash_size(esp) -> str | None:
+    """Flash size ("4MB") read the way esptool's own commands do: attach the SPI flash
+    (required in ROM mode, otherwise the JEDEC id can be garbage), then detect its size."""
+    from esptool.cmds import attach_flash, detect_flash_size
+
+    attach_flash(esp)
+    return detect_flash_size(esp)
+
+
+def _read_mac(esp) -> str:
+    return ":".join(f"{b:02x}" for b in esp.read_mac("BASE_MAC"))
+
+
+def _read_revision(esp) -> str:
+    return f"v{esp.get_major_chip_version()}.{esp.get_minor_chip_version()}"
+
+
+def _collect_chip_info(esp) -> list[tuple[str, str]]:
+    """Optional board details as (marker, value). Every field is read on its own so that a
+    failure (ROM without that feature, flaky link) only drops that field, never the detection."""
+    readers = (
+        (MARKER_MAC, lambda: _read_mac(esp)),
+        (MARKER_DESCRIPTION, lambda: esp.get_chip_description()),
+        (MARKER_REVISION, lambda: _read_revision(esp)),
+        (MARKER_FEATURES, lambda: ",".join(f.replace(",", ";") for f in esp.get_chip_features())),
+        (MARKER_CRYSTAL, lambda: f"{esp.get_crystal_freq()}MHz"),
+        (MARKER_FLASH_SIZE, lambda: _read_flash_size(esp)),
+    )
+    info = []
+    for marker, read in readers:
+        try:
+            value = read()
+        except Exception:
+            continue
+        value = _single_line(value) if value else ""
+        if value:
+            info.append((marker, value))
+    return info
 
 
 def _install_marker_logger() -> None:
@@ -97,6 +149,8 @@ def _run_chip_id(argv: list[str]) -> int:
 
     esp = detect_chip(port)
     _emit(f"{MARKER_CHIP} {esp.CHIP_NAME}")
+    for marker, value in _collect_chip_info(esp):
+        _emit(f"{marker} {value}")
     try:
         # Same as the CLI's default `--after hard-reset`: leave the board running its app.
         esp.hard_reset()

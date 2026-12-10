@@ -1,5 +1,6 @@
 """Deterministic chip identification from helper/esptool output."""
 
+import threading
 import unittest
 from unittest import mock
 
@@ -78,6 +79,79 @@ class ParseChipNameTest(unittest.TestCase):
         self.assertEqual(detect_chip.classify("Connecting....\n", timed_out).error, "TIMEOUT")
         crashed = toolchain.HelperResult(returncode=3)
         self.assertEqual(detect_chip.classify("", crashed).error, "FATAL")
+
+
+class BoardInfoTest(unittest.TestCase):
+    def test_full_info(self):
+        result = detect_chip.classify(fixture("chip_id_esp32_info.txt"))
+        self.assertTrue(result.ok)
+        self.assertEqual(result.chip, "esp32")
+        self.assertEqual(result.mac, "aa:bb:cc:00:11:22")
+        self.assertEqual(result.flash_size, 4 * 1024 * 1024)
+        self.assertEqual(result.revision, "v3.1")
+        self.assertEqual(result.crystal, "40MHz")
+        self.assertEqual(result.description, "ESP32-D0WD-V3 (revision v3.1)")
+        self.assertEqual(result.features, ("Wi-Fi", "BT", "Dual Core", "240MHz",
+                                           "Vref calibration in eFuse", "Coding Scheme None"))
+
+    def test_partial_info_never_breaks_identification(self):
+        result = detect_chip.classify(fixture("chip_id_esp32s3_partial_info.txt"))
+        self.assertEqual(result.chip, "esp32s3")
+        self.assertEqual(result.mac, "7c:df:a1:00:aa:bb")
+        self.assertEqual(result.flash_size, 8 * 1024 * 1024)       # plain byte count is accepted
+        self.assertEqual((result.revision, result.crystal, result.features), ("", "", ()))
+
+    def test_old_output_has_empty_info(self):
+        result = detect_chip.classify(fixture("chip_id_esp32.txt"))
+        self.assertEqual((result.mac, result.flash_size, result.features, result.description), ("", None, (), ""))
+
+    def test_malformed_values_are_ignored(self):
+        info = detect_chip.parse_board_info("@@MAC not-a-mac\n@@FLASH_SIZE lots\n@@FLASH_SIZE\n@@CHIP ESP32")
+        self.assertEqual(info, {})
+
+    def test_parse_flash_size(self):
+        for text, expected in (("4MB", 4194304), ("512KB", 524288), ("16mb", 16777216), ("1048576", 1048576),
+                               ("0", None), ("", None), ("4GB", None), ("MB", None)):
+            with self.subTest(text=text):
+                self.assertEqual(detect_chip.parse_flash_size(text), expected)
+
+    def test_positional_construction_still_works(self):
+        result = detect_chip.DetectionResult("esp32")
+        self.assertEqual((result.chip, result.error, result.detail), ("esp32", None, ""))
+
+    def test_detect_chip_returns_info_from_helper(self):
+        def fake_run(args, on_line=None, timeout=None):
+            for line in fixture("chip_id_esp32_info.txt").splitlines():
+                on_line(line)
+            return toolchain.HelperResult(returncode=0)
+
+        with mock.patch.object(toolchain, "run_helper", side_effect=fake_run):
+            self.assertEqual(detect_chip.detect_chip("COM4").mac, "aa:bb:cc:00:11:22")
+
+
+class PortAndCancelTest(unittest.TestCase):
+    def test_invalid_port_never_spawns_a_process(self):
+        with mock.patch.object(toolchain, "run_helper") as run:
+            for bad in ("--help", "COM3 --baud 1", "", "/etc/passwd"):
+                result = detect_chip.detect_chip(bad)
+                self.assertFalse(result.ok)
+                self.assertEqual(result.error, "INVALID_PORT")
+        run.assert_not_called()
+
+    def test_cancel_is_forwarded_and_labelled(self):
+        event = threading.Event()
+        seen = {}
+
+        def fake_run(args, on_line=None, timeout=None, cancel=None):
+            seen["cancel"] = cancel
+            return toolchain.HelperResult(returncode=-9, error_kind="CANCELLED", error_message="Cancelled by user")
+
+        with mock.patch.object(toolchain, "run_helper", side_effect=fake_run):
+            result = detect_chip.detect_chip("COM4", cancel=event)
+        self.assertIs(seen["cancel"], event)
+        self.assertEqual(result.error, "CANCELLED")
+        self.assertEqual(result.error_label, "Cancelled")
+        self.assertEqual(detect_chip.ERROR_LABELS["CANCELLED"], "Cancelled")
 
 
 class DetectChipRunnerTest(unittest.TestCase):

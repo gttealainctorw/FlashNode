@@ -1,0 +1,43 @@
+{
+  "$comment": "Single source of truth for the MicroPython catalog. Read by scripts/fetch-firmware.mjs (build time) and src/catalog.ts (runtime). sha256 = null means 'not pinned yet': trust-on-first-use through firmware.lock.json.",
+  "baseUrl": "https://micropython.org/resources/firmware/",
+  "maxBytes": 8388608,
+  "images": [
+    {
+      "id": "esp32-micropython-1.24.0",
+      "chip": "ESP32",
+      "label": "MicroPython",
+      "version": "v1.24.0",
+      "file": "ESP32_GENERIC-20241025-v1.24.0.bin",
+      "offset": "0x1000",
+      "sha256": "648e655fdaa8c31ece4e8f2a5c7815b015a7bca1c8db56246287799164ad9bff"
+    },
+    {
+      "id": "esp32s2-micropython-1.24.0",
+      "chip": "ESP32-S2",
+      "label": "MicroPython",
+      "version": "v1.24.0",
+      "file": "ESP32_GENERIC_S2-20241025-v1.24.0.bin",
+      "offset": "0x1000",
+      "sha256": null
+    },
+    {
+      "id": "esp32s3-micropython-1.24.0",
+      "chip": "ESP32-S3",
+      "label": "MicroPython",
+      "version": "v1.24.0",
+      "file": "ESP32_GENERIC_S3-20241025-v1.24.0.bin",
+      "offset": "0x0",
+      "sha256": null
+    },
+    {
+      "id": "esp32c3-micropython-1.24.0",
+      "chip": "ESP32-C3",
+      "label": "MicroPython",
+      "version": "v1.24.0",
+      "file": "ESP32_GENERIC_C3-20241025-v1.24.0.bin",
+      "offset": "0x0",
+      "sha256": "48dc337687608c4f98398a0bf1242142bf5282738ba8256aaf517993cf40c27c"
+    }
+  ]
+}
