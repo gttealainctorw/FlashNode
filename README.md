@@ -246,7 +246,7 @@ features were tested with automated tests and simulated boards, so **reports fro
 
 ## Download and install
 
-| | |
+| Version | How to get it |
 |---|---|
 | **Web** | Open **<https://flashnode.pages.dev>** in desktop Chrome, Edge or Opera. Nothing to install. |
 | **Windows** | [`FlashNode_Setup_3.0.0.exe`](https://github.com/gttealainctorw/FlashNode/releases/latest) from the latest release, with `SHA256SUMS.txt` to verify it. |
@@ -296,38 +296,20 @@ with an automatic fallback to 115200. A board interrupted mid-write is recoverab
 
 ```mermaid
 flowchart LR
-    A[Plug in the board] --> B[Identify the chip<br/>MAC, flash, PSRAM, USB]
-    B --> C{Firmware}
-    C -->|MicroPython catalog| D[Pinned SHA-256]
-    C -->|Your .bin or build folder| E[Header names the chip<br/>alignment, overlaps, size]
-    C -->|GitHub repository| F[Asset for this chip<br/>SHA-256 checked]
-    D --> G[Optional backup]
-    E --> G
-    F --> G
-    G --> H[Erase] --> I[Write] --> J[Verify] --> K[Reset into the firmware]
+    A["Plug in<br/>the board"] --> B["Identify the chip<br/>MAC, flash, PSRAM, USB"]
+    B --> C{"Firmware"}
+    C -->|MicroPython| D["Pinned SHA-256"]
+    C -->|.bin or build folder| E["Header names the chip<br/>alignment, overlaps, size"]
+    C -->|GitHub repo| F["Asset for this chip<br/>SHA-256 checked"]
+    D & E & F --> G["Optional backup"]
+    G --> H["Erase, write, verify<br/>reset into the firmware"]
 ```
 
 ```mermaid
 flowchart LR
-    subgraph Browser["Your browser"]
-        UI["Svelte 5 UI"] --> ESP["esptool-js"]
-        UI --> MPY["Raw REPL: files, mip, tests"]
-        UI -. optional .-> AI["AI client<br/>secrets masked"]
-    end
-    ESP --> SER["Web Serial"]
-    MPY --> SER
-    SER <--> BOARD(["ESP32 board"])
-    subgraph Pages["Cloudflare Pages, same origin"]
-        FW["MicroPython images<br/>catalog.json"]
-        PX["/api/proxy<br/>GitHub releases, micropython-lib"]
-        FREE["/api/ai/free<br/>Workers AI, no key"]
-        RELAY["/api/ai/relay<br/>Z.ai"]
-    end
-    UI --> FW
-    UI --> PX
-    AI --> FREE
-    AI --> RELAY
-    AI -. your key .-> EXT["Other providers<br/>or local Ollama / LM Studio"]
+    BOARD(["ESP32 board"]) <-->|USB, Web Serial| APP["FlashNode Web in your browser<br/>Svelte 5, esptool-js, raw REPL"]
+    APP --> PAGES["Cloudflare Pages, same origin<br/>MicroPython images and catalog<br/>/api/proxy: GitHub releases, micropython-lib<br/>/api/ai/free: Workers AI, no key<br/>/api/ai/relay: Z.ai"]
+    APP -.->|optional, your key| EXT["Other AI providers<br/>or local Ollama, LM Studio"]
 ```
 
 <p>

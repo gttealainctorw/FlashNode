@@ -250,7 +250,7 @@ que **los resultados con hardware real son muy bienvenidos**.
 
 ## Descarga e instalación
 
-| | |
+| Versión | Cómo obtenerla |
 |---|---|
 | **Web** | Abre **<https://flashnode.pages.dev>** en Chrome, Edge u Opera de escritorio. No hay nada que instalar. |
 | **Windows** | [`FlashNode_Setup_3.0.0.exe`](https://github.com/gttealainctorw/FlashNode/releases/latest) en la última release, con `SHA256SUMS.txt` para verificarlo. |
@@ -303,38 +303,20 @@ grabarla.
 
 ```mermaid
 flowchart LR
-    A[Conectas la placa] --> B[Identifica el chip<br/>MAC, flash, PSRAM, USB]
-    B --> C{Firmware}
-    C -->|Catálogo de MicroPython| D[SHA-256 fijado]
-    C -->|Tu .bin o carpeta de build| E[La cabecera nombra el chip<br/>alineación, superposiciones, tamaño]
-    C -->|Repositorio de GitHub| F[Archivo para este chip<br/>SHA-256 comprobado]
-    D --> G[Respaldo opcional]
-    E --> G
-    F --> G
-    G --> H[Borrar] --> I[Escribir] --> J[Verificar] --> K[Reiniciar en el firmware]
+    A["Conectas<br/>la placa"] --> B["Identifica el chip<br/>MAC, flash, PSRAM, USB"]
+    B --> C{"Firmware"}
+    C -->|MicroPython| D["SHA-256 fijado"]
+    C -->|.bin o carpeta de build| E["La cabecera nombra el chip<br/>alineación, superposiciones, tamaño"]
+    C -->|Repo de GitHub| F["Archivo para este chip<br/>SHA-256 comprobado"]
+    D & E & F --> G["Respaldo opcional"]
+    G --> H["Borrar, escribir, verificar<br/>reiniciar en el firmware"]
 ```
 
 ```mermaid
 flowchart LR
-    subgraph Navegador["Tu navegador"]
-        UI["Interfaz en Svelte 5"] --> ESP["esptool-js"]
-        UI --> MPY["REPL: archivos, mip, pruebas"]
-        UI -. opcional .-> AI["Cliente de IA<br/>secretos ocultos"]
-    end
-    ESP --> SER["Web Serial"]
-    MPY --> SER
-    SER <--> BOARD(["Placa ESP32"])
-    subgraph Pages["Cloudflare Pages, mismo origen"]
-        FW["Imágenes de MicroPython<br/>catalog.json"]
-        PX["/api/proxy<br/>releases de GitHub, micropython-lib"]
-        FREE["/api/ai/free<br/>Workers AI, sin clave"]
-        RELAY["/api/ai/relay<br/>Z.ai"]
-    end
-    UI --> FW
-    UI --> PX
-    AI --> FREE
-    AI --> RELAY
-    AI -. tu clave .-> EXT["Otros proveedores<br/>u Ollama / LM Studio local"]
+    BOARD(["Placa ESP32"]) <-->|USB, Web Serial| APP["FlashNode Web en tu navegador<br/>Svelte 5, esptool-js, REPL"]
+    APP --> PAGES["Cloudflare Pages, mismo origen<br/>imágenes de MicroPython y catálogo<br/>/api/proxy: releases de GitHub, micropython-lib<br/>/api/ai/free: Workers AI, sin clave<br/>/api/ai/relay: Z.ai"]
+    APP -.->|opcional, tu clave| EXT["Otros proveedores de IA<br/>u Ollama, LM Studio local"]
 ```
 
 <p>
