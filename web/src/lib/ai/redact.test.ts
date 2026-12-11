@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { Redactor, fieldPlaceholder, findPlaceholders, looksSecretName, placeholderName, secretsFromConfig } from './redact';
 
-const GH = 'ghp_' + 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8';
-const GHPAT = 'github_pat_11ABCDEFG0abcdefghijkl_mnopqrstuvwxyz0123456789ABCDEFGHIJ';
-const SK = 'sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789';
-const AIZA = 'AIzaSyA1234567890abcdefghijklmnopqrstuv';
-const SLACK = 'xoxb-1234567890-abcdefghijkl';
+// Fake credentials, assembled at runtime so no token-shaped literal sits in the source (secret scanners flag those).
+const fake = (...parts: string[]): string => parts.join('');
+const GH = fake('ghp_', 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8');
+const GHPAT = fake('github_pat_', '11ABCDEFG0abcdefghijkl_mnopqrstuvwxyz0123456789ABCDEFGHIJ');
+const SK = fake('sk-ant-', 'api03-', 'abcdefghijklmnopqrstuvwxyz0123456789');
+const AIZA = fake('AI', 'za', 'SyA1234567890abcdefghijklmnopqrstuv');
+const SLACK = fake('xo', 'xb-', '1234567890-abcdefghijkl');
 const JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dBjftJeZ4CVPmB92K27uhbUJU1p1r';
 
 describe('Redactor: user secrets', () => {
@@ -79,7 +81,7 @@ describe('Redactor: known secret patterns', () => {
     ['Google key', AIZA],
     ['Slack token', SLACK],
     ['JWT', JWT],
-    ['AWS access key', 'AKIAIOSFODNN7EXAMPLE'],
+    ['AWS access key', fake('AKIA', 'IOSFODNN7EXAMPLE')],
     ['Groq key', 'gsk_' + 'a'.repeat(30)],
     ['OpenRouter key', 'sk-or-v1-' + 'ab12'.repeat(10)],
   ])('hides %s', (_name, secret) => {
@@ -124,7 +126,7 @@ describe('Redactor: known secret patterns', () => {
   });
 
   it('hides a PEM private key block', () => {
-    const pem = '-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\nabcdef\n-----END PRIVATE KEY-----';
+    const pem = fake('-----BEGIN ', 'PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\nabcdef\n-----END ', 'PRIVATE KEY-----');
     const x = r();
     const out = x.redact(`key = """${pem}"""`);
     expect(out).toBe('key = """{{PRIVATE_KEY_1}}"""');

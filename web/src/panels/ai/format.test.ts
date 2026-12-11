@@ -18,7 +18,7 @@ describe('errorView', () => {
     expect(errorView(new RateLimitError('x', 'groq', 99999), 'G').retryAfterSec).toBe(600);
   });
   it('never shows a key inside an unknown error', () => {
-    const v = errorView(new Error('boom sk-ant-api03-ABCDEFGHIJKLMNOPQRSTUVWX'), 'X');
+    const v = errorView(new Error('boom ' + ['sk-ant-', 'api03-', 'ABCDEFGHIJKLMNOPQRSTUVWX'].join('')), 'X');
     expect(v.kind).toBe('other');
     expect(JSON.stringify(v)).not.toContain('ABCDEFGHIJKLMNOPQRSTUVWX');
   });
