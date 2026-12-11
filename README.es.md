@@ -314,9 +314,15 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    BOARD(["Placa ESP32"]) <-->|USB, Web Serial| APP["FlashNode Web en tu navegador<br/>Svelte 5, esptool-js, REPL"]
-    APP --> PAGES["Cloudflare Pages, mismo origen<br/>imágenes de MicroPython y catálogo<br/>/api/proxy: releases de GitHub, micropython-lib<br/>/api/ai/free: Workers AI, sin clave<br/>/api/ai/relay: Z.ai"]
-    APP -.->|opcional, tu clave| EXT["Otros proveedores de IA<br/>u Ollama, LM Studio local"]
+    BOARD(["Placa ESP32"]) <-->|USB, Web Serial| APP["FlashNode Web<br/>en tu navegador"]
+    subgraph PAGES["Cloudflare Pages, mismo origen"]
+        FW["Imágenes de MicroPython<br/>y catálogo"]
+        PX["/api/proxy<br/>GitHub, micropython-lib"]
+        FREE["/api/ai/free<br/>Workers AI, sin clave"]
+        RELAY["/api/ai/relay<br/>Z.ai"]
+    end
+    APP --> FW & PX & FREE & RELAY
+    APP -.->|tu clave| EXT["Otros proveedores de IA<br/>Ollama, LM Studio local"]
 ```
 
 <p>
