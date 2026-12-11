@@ -80,7 +80,7 @@ class ContrastTest(ThemeTestCase):
             for bg in grounds:
                 ratio = theme.contrast_ratio(palette[fg], palette[bg], over=palette["BG"])
                 self.assertGreaterEqual(ratio, 4.5, f"{mode}: {fg} on {bg} = {ratio:.2f}")
-        for tone in ("PRIMARY", "SUCCESS", "WARNING", "ERROR"):
+        for tone in ("PRIMARY", "INFO", "SUCCESS", "WARNING", "ERROR"):
             for bg in ("SURFACE", "BG", "WELL"):
                 ratio = theme.contrast_ratio(palette[tone], palette[bg], over=palette["BG"])
                 self.assertGreaterEqual(ratio, 4.5, f"{mode}: {tone} on {bg} = {ratio:.2f}")

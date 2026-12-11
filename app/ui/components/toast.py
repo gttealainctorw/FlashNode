@@ -6,10 +6,11 @@ technology and dismisses itself after a few seconds. Hovering pauses the timer.
 """
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
-from PySide6.QtGui import QAccessible, QAccessibleEvent
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtGui import QAccessible, QAccessibleEvent, QColor
+from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from app.ui import icons
+from app.ui import theme
 from app.ui.theme import Colors, Sizes, Spacing
 
 from .button import Button
@@ -18,8 +19,8 @@ TOAST_TIMEOUT_MS = 4000
 TOAST_WIDTH = 340
 MAX_TOASTS = 4
 
-_TONE_ICON = {"success": "check", "error": "alert", "warning": "alert", "info": "info", "neutral": "info"}
-_TONE_COLOR = {"success": "SUCCESS", "error": "ERROR", "warning": "WARNING", "info": "PRIMARY", "neutral": "TEXT_SECONDARY"}
+_TONE_ICON = {"success": "check", "error": "error", "warning": "alert", "info": "info", "neutral": "info"}
+_TONE_COLOR = {"success": "SUCCESS", "error": "ERROR", "warning": "WARNING", "info": "INFO", "neutral": "TEXT_SECONDARY"}
 
 
 class Toast(QFrame):
@@ -71,6 +72,12 @@ class Toast(QFrame):
         self.close_btn.clicked.connect(self.dismiss)
         row.addWidget(self.close_btn, 0, Qt.AlignmentFlag.AlignTop)
 
+        # one of the few places with real elevation: a floating notification casts a soft shadow
+        self._shadow = QGraphicsDropShadowEffect(self)
+        self._shadow.setBlurRadius(22)
+        self._shadow.setOffset(0, 6)
+        self.setGraphicsEffect(self._shadow)
+
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
         self._timer.setInterval(max(1, timeout_ms))
@@ -80,6 +87,7 @@ class Toast(QFrame):
     def refresh_theme(self) -> None:
         color = getattr(Colors, _TONE_COLOR.get(self.tone, "PRIMARY"))
         self.icon_label.setPixmap(icons.pixmap(_TONE_ICON.get(self.tone, "info"), color, 18))
+        self._shadow.setColor(QColor(0, 0, 0, 150 if theme.current_mode() == "dark" else 60))
 
     def start(self) -> None:
         self._timer.start()
@@ -146,6 +154,8 @@ class ToastHost(QObject):
             toast.raise_()
 
     def eventFilter(self, obj, event):
-        if obj is self.anchor and event.type() == QEvent.Type.Resize and self.toasts:
+        # While the window is being torn down this Python object can already be half collected
+        anchor = self.__dict__.get("anchor")
+        if anchor is not None and obj is anchor and event.type() == QEvent.Type.Resize and self.toasts:
             self.relayout()
         return False

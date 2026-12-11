@@ -1,0 +1,109 @@
+/*
+ * FlashNode design tokens ("banco de pruebas").
+ * Dark "grafito" is the default; light "hoja técnica" is selected with <html data-theme="light">.
+ * One accent only (amber phosphor). Text colours must pass WCAG AA (see tokens.contrast.test.ts).
+ * 4px grid, radii 4-6px, layered surfaces lit from above.
+ */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* surfaces, from the back to the front */
+  --bg: #0b0d10;
+  --surface-sunken: #0e1115;
+  --surface-1: #12161b;
+  --surface-2: #171c22;
+  --border: #262d36;
+  --border-strong: #38424d;
+  --control-border: #66717e;
+
+  --text: #e8ecef;
+  --text-2: #9aa4ae;
+
+  /* the single accent */
+  --accent: #ffb020;
+  --accent-strong: #ffb020; /* fill of primary buttons */
+  --accent-hover: #ffc04d;
+  --accent-text: #ffb020; /* accent used as text */
+  --on-accent: #14100a; /* text on --accent-strong */
+
+  /* status */
+  --ok: #3ddc97;
+  --err: #ff5a4f;
+  --info: #5ab0ff;
+  --warn: #ffb020;
+  --on-status: #0b0d10;
+
+  /* depth: top highlight + physical shadow */
+  --shadow-1: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow-2: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 2px 4px rgb(0 0 0 / 0.45), 0 12px 24px -8px rgb(0 0 0 / 0.55);
+  --shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.55);
+  --stage-bg: radial-gradient(120% 90% at 50% 0%, #1a2028 0%, #0e1115 70%);
+  --scrim: rgb(5 6 8 / 0.7);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f4f1ea;
+  --surface-sunken: #ebe7dc;
+  --surface-1: #fbf9f4;
+  --surface-2: #ffffff;
+  --border: #d6cfbf;
+  --border-strong: #b9b09c;
+  --control-border: #8a826f;
+
+  --text: #14171a;
+  --text-2: #4a5158;
+
+  --accent: #d9480f;
+  --accent-strong: #c2410c;
+  --accent-hover: #a8360a;
+  --accent-text: #a8360a;
+  --on-accent: #ffffff;
+
+  --ok: #0a6f43;
+  --err: #b8231a;
+  --info: #18579b;
+  --warn: #7c4e00;
+  --on-status: #ffffff;
+
+  --shadow-1: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1px 2px rgb(60 50 30 / 0.16);
+  --shadow-2: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 4px rgb(60 50 30 / 0.12), 0 12px 24px -8px rgb(60 50 30 / 0.22);
+  --shadow-inset: inset 0 1px 2px rgb(60 50 30 / 0.18);
+  --stage-bg: radial-gradient(120% 90% at 50% 0%, #fffdf8 0%, #e9e4d6 75%);
+  --scrim: rgb(244 241 234 / 0.75);
+}
+
+:root {
+  /* type */
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --fs-label: 0.6875rem; /* 11px, uppercase technical labels */
+  --fs-sm: 0.8125rem; /* 13px */
+  --fs-base: 0.9375rem; /* 15px */
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.5rem;
+  --fs-hero: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+  --tracking-label: 0.08em;
+
+  /* 4px grid */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  /* radii: 4-6px only */
+  --r-1: 4px;
+  --r-2: 6px;
+
+  --bar-h: 44px;
+  --tabbar-h: 56px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur: 140ms;
+}

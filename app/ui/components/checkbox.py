@@ -56,12 +56,12 @@ class Checkbox(QAbstractButton):
 
         painter.setPen(QPen(border, 1.5))
         painter.setBrush(fill)
-        painter.drawRoundedRect(rect, 4, 4)
+        painter.drawRoundedRect(rect, 3.5, 3.5)
 
         if self.hasFocus():
-            painter.setPen(QPen(QColor(Colors.PRIMARY), 1.5))
+            painter.setPen(QPen(QColor(Colors.ACCENT), 1.5))
             painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawRoundedRect(rect.adjusted(-0.5, -0.5, 0.5, 0.5), 5, 5)
+            painter.drawRoundedRect(rect.adjusted(-0.75, -0.75, 0.75, 0.75), 4.5, 4.5)
 
         if checked or (not enabled and self.isChecked()):
             path = QPainterPath()

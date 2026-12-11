@@ -167,9 +167,11 @@ class MainWindow(QWidget):
         self.top_bar.set_connected_count(len(ports))
         self.toolbar.set_device_count(len(ports))
         self._sync_toolbar()
+        self._sync_board()
 
     def set_device_chip(self, port: str, chip: str) -> None:
         self.device_list.set_chip(port, chip)
+        self._sync_board()
 
     def set_device_info(self, port: str, result) -> None:
         """Board details (MAC, flash size...) from a DetectionResult."""
@@ -189,6 +191,7 @@ class MainWindow(QWidget):
 
     def set_device_status(self, port: str, text: str) -> None:
         self.device_list.set_status(port, text)
+        self._sync_board()
 
     def set_device_progress(self, port: str, value: int) -> None:
         self.device_list.set_progress(port, value)
@@ -198,6 +201,7 @@ class MainWindow(QWidget):
 
     def reset_job_states(self) -> None:
         self.device_list.reset_job_states()
+        self._sync_board()
 
     # -- global state -----------------------------------------------------
 
@@ -240,6 +244,23 @@ class MainWindow(QWidget):
 
     def set_activity(self, text: str, tone: str = "neutral") -> None:
         self.status_bar.set_activity(text, tone)
+
+    def _sync_board(self) -> None:
+        """Drive the isometric board in the top bar: the detected chip and what the app is doing."""
+        rows = self.device_list.ordered_rows()
+        chip = next((row.chip for row in rows if row.chip), None)
+        states = {row.property("state") for row in rows}
+        if not rows:
+            state = "offline"
+        elif states & {"busy", "flashing", "queued"}:
+            state = "flashing"
+        elif "error" in states:
+            state = "error"
+        elif "done" in states:
+            state = "done"
+        else:
+            state = "idle"
+        self.top_bar.set_board(chip, state)
 
     def _sync_toolbar(self) -> None:
         self.toolbar.set_selectable_count(self.device_list.selectable_count())

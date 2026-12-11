@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
 from app import chips
 from app.ui.boardinfo import format_bytes, format_flash_size
 from app.ui.components import (
-    Badge, Button, ElidedLabel, FlowLayout, OptionCheck, Segmented, Select, set_style_property,
+    Badge, Button, ElidedLabel, FlowLayout, OptionCheck, Segmented, Select, TechLabel, set_style_property,
 )
 from app.ui import icons
 from app.ui.theme import Colors, Spacing, mono_font
@@ -81,8 +81,7 @@ class FirmwarePanel(QFrame):
         header = QHBoxLayout()
         header.setContentsMargins(0, 0, 0, 0)
         header.setSpacing(Spacing.MD)
-        self.title = QLabel("Firmware")
-        self.title.setObjectName("sectionTitle")
+        self.title = TechLabel("Firmware", accent=True)
         self.segmented = Segmented([(SOURCE_CATALOG, "MicroPython (official)"),
                                     (SOURCE_CUSTOM, "Custom firmware")])
         self.segmented.setAccessibleName("Firmware source")
@@ -166,8 +165,7 @@ class FirmwarePanel(QFrame):
         self.choose_folder_btn.setToolTip(
             "Pick an ESP-IDF or PlatformIO build folder; flasher_args.json lists the parts and offsets")
         self.choose_folder_btn.clicked.connect(self._pick_folder)
-        self.offset_label = QLabel("Offset")
-        self.offset_label.setObjectName("fieldLabel")
+        self.offset_label = TechLabel("Offset")
         self.offset_edit = QLineEdit()
         self.offset_edit.setFont(mono_font())
         self.offset_edit.setFixedWidth(116)
@@ -241,8 +239,7 @@ class FirmwarePanel(QFrame):
         row = QHBoxLayout(speed)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(Spacing.SM)
-        self.baud_label = QLabel("Write speed")
-        self.baud_label.setObjectName("fieldLabel")
+        self.baud_label = TechLabel("Write speed")
         self.baud_select = Select()
         for rate in BAUD_CHOICES:
             self.baud_select.addItem(f"{rate} baud", rate)
@@ -422,8 +419,7 @@ class FirmwarePanel(QFrame):
         with_header = len(parts) > 1          # a single part needs no column titles
         if with_header:
             for column, text in enumerate(("OFFSET", "PART", "SIZE", "SHA-256")):
-                head = QLabel(text)
-                head.setObjectName("partHead")
+                head = TechLabel(text)
                 self.table.addWidget(head, 0, column)
         for row, part in enumerate(parts, start=1 if with_header else 0):
             cells = [

@@ -1,0 +1,51 @@
+/* Dev-only styles for the 3D stage demo page. */
+:root {
+  --fn-bg: #0b0d10;
+  --fn-surface: #12161b;
+  --fn-surface-2: #171c22;
+  --fn-border: #262d36;
+  --fn-text: #e8ecef;
+  --fn-text-2: #9aa4ae;
+  --fn-accent: #ffb020;
+  --fn-ok: #3ddc97;
+  --fn-err: #ff5a4f;
+  --fn-info: #5ab0ff;
+  --fn-warn: #ffb020;
+}
+:root[data-theme='light'] {
+  --fn-bg: #f4f1ea;
+  --fn-surface: #fbf9f4;
+  --fn-surface-2: #fbf9f4;
+  --fn-border: #cfc9bb;
+  --fn-text: #14171a;
+  --fn-text-2: #4d555c;
+  --fn-accent: #d9480f;
+  --fn-ok: #0f7b4d;
+  --fn-err: #b42318;
+  --fn-info: #0b5cad;
+  --fn-warn: #d9480f;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--fn-bg);
+  color: var(--fn-text);
+  font: 400 13px/1.4 'IBM Plex Sans', system-ui, sans-serif;
+}
+.demo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; padding: 12px; height: 100vh; }
+.demo__stage { position: relative; border: 1px solid var(--fn-border); border-radius: 6px; overflow: hidden; background: var(--fn-bg); min-height: 280px; }
+.demo__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.demo__overlay { position: absolute; inset: 0; pointer-events: none; }
+.demo__panel { overflow: auto; border: 1px solid var(--fn-border); border-radius: 6px; background: var(--fn-surface); padding: 10px; }
+.demo__panel h2 { font: 600 10px/1 'IBM Plex Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fn-text-2); margin: 14px 0 6px; }
+.demo__panel h2:first-child { margin-top: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 4px; }
+button, select, input[type='range'] { font: inherit; color: var(--fn-text); }
+button, select { background: var(--fn-surface-2); border: 1px solid var(--fn-border); border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+button:hover { border-color: var(--fn-accent); }
+button.on { border-color: var(--fn-accent); box-shadow: inset 0 0 0 1px var(--fn-accent); }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--fn-accent); outline-offset: 2px; }
+label { display: flex; align-items: center; gap: 6px; }
+.demo__status { font: 500 11px/1.5 'IBM Plex Mono', monospace; color: var(--fn-text-2); white-space: pre-wrap; }
+.demo__snap { max-width: 100%; border: 1px solid var(--fn-border); border-radius: 4px; background: repeating-conic-gradient(#8884 0 25%, transparent 0 50%) 0 0 / 14px 14px; }
+@media (max-width: 760px) { .demo { grid-template-columns: 1fr; grid-template-rows: 55vh auto; height: auto; } }

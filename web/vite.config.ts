@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { svelteTesting } from '@testing-library/svelte/vite';
 import { defineConfig, type Plugin } from 'vitest/config';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
@@ -29,7 +31,16 @@ function serviceWorkerPlugin(): Plugin {
       const swPath = join(outDir, 'sw.js');
       if (!existsSync(swPath)) throw new Error('public/sw.js was not copied to the output');
       const optional = existsSync(join(outDir, 'firmware', 'catalog.json')) ? ['/firmware/catalog.json'] : [];
-      const assets = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f)).map((f) => '/' + f);
+      // Lazy chunks that pull in Three.js stay out of the install-time precache (they are cached on first use by
+      // the runtime cache-first rule), so the offline shell stays small and the 3D stage never blocks first paint.
+      const lazyThree = new Set(
+        Object.values(bundle)
+          .filter((c) => c.type === 'chunk' && !c.isEntry && Object.keys(c.modules).some((m) => /[\/]node_modules[\/]three[\/]/.test(m)))
+          .map((c) => c.fileName),
+      );
+      const assets = Object.keys(bundle)
+        .filter((f) => /\.(js|css|woff2)$/.test(f) && !lazyThree.has(f))
+        .map((f) => '/' + f);
       const precache = [...SHELL_PUBLIC_FILES, ...optional, ...assets].sort();
       const digest = createHash('sha256').update(precache.join('\n')).digest('hex').slice(0, 10);
       const version = `flashnode-${pkg.version}-${digest}`;
@@ -66,7 +77,7 @@ function previewHeaders(): Record<string, string> {
 
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
-  plugins: [serviceWorkerPlugin()],
+  plugins: [svelte(), svelteTesting(), serviceWorkerPlugin()],
   build: {
     target: 'es2022',
     // Everything stays in separate same-origin files: no inline scripts/styles/data URIs (strict CSP).
@@ -78,6 +89,6 @@ export default defineConfig({
   preview: { headers: previewHeaders() },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs'],
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs', 'functions/**/*.test.ts'],
   },
 });

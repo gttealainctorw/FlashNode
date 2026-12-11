@@ -40,3 +40,7 @@ backup_*.zip
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# --- Local tooling -----------------------------------------------------------------
+/node_modules/
+.claude/

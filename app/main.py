@@ -53,6 +53,7 @@ def run():
 
     from app.controller import AppController
     from app.security import harden_process
+    from app.ui.fonts import load_fonts
     from app.ui.icons import app_icon
     from app.ui.main_window import MainWindow
     from app.ui.theme import apply_theme
@@ -71,6 +72,7 @@ def run():
     app = QApplication(sys.argv)
     app.setApplicationName("FlashNode")
     app.setApplicationDisplayName("FlashNode")
+    load_fonts()                 # IBM Plex; silently falls back to the system fonts if unavailable
     apply_theme(app)
     app.setWindowIcon(app_icon())
 

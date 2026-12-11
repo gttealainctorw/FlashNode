@@ -1,3 +1,64 @@
+# FlashNode 3.0.0
+
+FlashNode Web becomes the main product: rebuilt, published at
+https://flashnode.pages.dev, and with more features than the desktop app.
+
+## Highlights
+
+* **New web app** (Svelte 5, TypeScript, Vite): status bar, 3D board stage
+  (Three.js, lazy-loaded; SVG fallback without WebGL or with reduced motion),
+  board facts, tabs *Grabar, Proyecto, Archivos, Monitor, Prueba, Aula,
+  Historial, Ajustes*, graphite and datasheet themes, IBM Plex fonts, mobile
+  layout, demo mode with a simulated board (`?demo=esp32s3`).
+* **Proyecto**: GitHub URL, ZIP, folder or pasted code → deterministic detection
+  (release assets ranked per chip, ESP Web Tools manifests, `flasher_args.json`,
+  MicroPython, CircuitPython, Arduino, PlatformIO, ESP-IDF) → configuration form
+  with masked secrets → pin check for 8 chips → flash or upload. Release assets
+  are checked against GitHub's published SHA-256.
+* **Archivos**: MicroPython file manager over the raw REPL with verified writes,
+  editor, run with live output, `mip` packages installed without Wi-Fi on the
+  board, Wi-Fi setup and Improv.
+* **Prueba**: board self-test (Wi-Fi, BLE, I2C, LED, RAM, flash, temperature)
+  with a printable certificate and QR; fake/flashless flash detection (JEDEC ID
+  and an optional deep test that always restores the flash).
+* **Aula and Historial**: recipes with a trust summary, several boards at once,
+  CSV report, share links and QR, "Flashear con FlashNode" badge, labels, flash
+  history by MAC, backup restore.
+* **AI, bring your own key** (optional; everything works with it off): Z.ai
+  GLM-4.7-Flash first (free key), *Probar sin clave* on Cloudflare Workers AI,
+  then SiliconFlow, Alibaba Qwen, OpenRouter, Gemini, Groq, Cerebras, Mistral,
+  DeepSeek, Anthropic Claude (`claude-opus-5-5`), Ollama and LM Studio. Used to
+  explain serial logs, analyse projects, propose config edits and pin fixes.
+* **Desktop**: visual refresh (isometric board art, IBM Plex fonts, icons,
+  technical labels).
+
+## Security
+
+* Keys are kept in memory unless "remember" is ticked (then AES-GCM with a
+  non-extractable key in IndexedDB); secrets are replaced by placeholders before
+  any AI request; AI output is schema-validated and never applied without
+  confirmation.
+* Cloudflare Pages Functions with strict allowlists: `/api/proxy` (GitHub
+  release assets, zipballs, `*.github.io`, micropython.org), `/api/ai/relay`
+  (Z.ai only), `/api/ai/free` (our origin only, per-IP quota, hard Workers AI
+  cap).
+* Strict CSP kept; a test checks that it lists every direct AI host.
+* All four bundled MicroPython images now have a pinned SHA-256.
+* Repository archives are treated as hostile (size and entry limits, zip-slip,
+  symlinks, CRC).
+
+## Fixes
+
+* GitHub's signed release-asset redirects (percent-encoded query) are accepted
+  by the proxy; the path rules are unchanged.
+* Release images chosen in *Proyecto* can be downloaded on demand.
+* After a new deploy, an open tab reloads once instead of failing to load a tab.
+
+## Not verified
+
+Real hardware for the 3.0 features (raw REPL, Improv, deep flash test,
+multi-board flashing) and desktop scaling at 125–150 %.
+
 # FlashNode 2.0.0
 
 Custom firmware, a safety gate in front of every write, verified downloads, a

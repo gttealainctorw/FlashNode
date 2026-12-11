@@ -4,6 +4,8 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QWidget
 
 from app.ui.theme import Spacing
 
+from .tech_label import TechLabel
+
 
 class SectionHeader(QWidget):
     """Section title with optional caption and a right-aligned actions slot."""
@@ -14,8 +16,7 @@ class SectionHeader(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(Spacing.SM)
 
-        self.title = QLabel(title)
-        self.title.setObjectName("sectionTitle")
+        self.title = TechLabel(title)
         self.caption = QLabel(caption)
         self.caption.setObjectName("muted")
         self.caption.setVisible(bool(caption))

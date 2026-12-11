@@ -1,0 +1,96 @@
+/* HTML callouts for the 3D board stage. Themable through the --fn-* tokens; every var() has a fallback. */
+.fn-callouts {
+  --_bg: var(--fn-surface-2, #171c22);
+  --_fg: var(--fn-text, #e8ecef);
+  --_bd: var(--fn-border, #262d36);
+  --_info: var(--fn-info, #5ab0ff);
+  --_ok: var(--fn-ok, #3ddc97);
+  --_warn: var(--fn-warn, var(--fn-accent, #ffb020));
+  --_err: var(--fn-err, #ff5a4f);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+}
+.fn-callouts[data-fn-theme='light'] {
+  --_bg: var(--fn-surface-2, #fbf9f4);
+  --_fg: var(--fn-text, #14171a);
+  --_bd: var(--fn-border, #cfc9bb);
+  --_info: var(--fn-info, #0b5cad);
+  --_ok: var(--fn-ok, #0f7b4d);
+  --_warn: var(--fn-warn, var(--fn-accent, #d9480f));
+  --_err: var(--fn-err, #b42318);
+}
+
+.fn-callout {
+  --_tone: var(--_info);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 280ms ease-out, visibility 0s linear 280ms;
+  will-change: transform, opacity;
+}
+.fn-callout.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 320ms ease-out var(--fn-delay, 0ms), visibility 0s;
+}
+.fn-callout--info { --_tone: var(--_info); }
+.fn-callout--ok { --_tone: var(--_ok); }
+.fn-callout--warn { --_tone: var(--_warn); }
+.fn-callout--err { --_tone: var(--_err); }
+
+.fn-callout__dot {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1.5px solid var(--_tone);
+  background: var(--_bg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--_tone) 22%, transparent);
+}
+.fn-callout__line {
+  position: absolute;
+  left: 0;
+  top: -0.5px;
+  height: 1px;
+  background: var(--_tone);
+  opacity: 0.85;
+  transform-origin: 0 50%;
+}
+.fn-callout__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  padding: 3px 8px 3px 8px;
+  border: 1px solid var(--_bd);
+  border-left: 2px solid var(--_tone);
+  border-radius: 3px;
+  background: var(--_bg);
+  color: var(--_fg);
+  font: 500 11px/1.35 var(--fn-font-mono, 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 6px 14px -6px rgba(0, 0, 0, 0.55);
+}
+.fn-callout--left .fn-callout__label {
+  border-left: 1px solid var(--_bd);
+  border-right: 2px solid var(--_tone);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fn-callout,
+  .fn-callout.is-visible {
+    transition: none;
+  }
+}

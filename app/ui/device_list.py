@@ -16,7 +16,8 @@ while a job runs, because the job is global. A row whose chip cannot take the
 selected custom firmware is flagged ``compat="false"`` and cannot be selected.
 """
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import (
     QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget,
 )
@@ -25,10 +26,11 @@ from app import chips
 from app.ui.boardinfo import board_line, board_tooltip, usb_bridge_name
 from app.ui.components import (
     Badge, Button, Checkbox, ElidedLabel, EmptyState, ProgressBar, StatusDot,
-    set_style_property,
+    TechLabel, set_style_property,
 )
 from app.ui.components.stage_indicator import StageIndicator
-from app.ui.theme import Sizes, Spacing
+from app.ui import theme
+from app.ui.theme import Colors, Sizes, Spacing
 
 DETECTING = "detecting..."   # sentinel used by the controller before the chip is known
 INCOMPATIBLE = "Incompatible firmware"
@@ -56,6 +58,13 @@ def status_style(text: str) -> tuple[str, str]:
     if t.startswith("flashing"):
         return "primary", "flashing"
     return "neutral", "idle"
+
+
+# Row state -> color token of the LED rail on the left edge of a row
+_RAIL = {"busy": "ACCENT", "flashing": "ACCENT", "done": "SUCCESS", "error": "ERROR",
+         "queued": "BORDER_STRONG", "cancelled": "WARNING"}
+TRACK_WIDTH = 164
+STATUS_TEXT_WIDTH = 136
 
 
 def _percent(text: str) -> int | None:
@@ -134,7 +143,7 @@ class DeviceRow(QFrame):
         track.addStretch(1)
         track_host = QWidget()
         track_host.setLayout(track)
-        track_host.setFixedWidth(164)
+        track_host.setFixedWidth(TRACK_WIDTH)
         self._track_host = track_host
 
         status = QHBoxLayout()
@@ -144,7 +153,7 @@ class DeviceRow(QFrame):
         self.status_text = QLabel("")
         self.status_text.setObjectName("statusText")
         self.status_text.setProperty("tone", "neutral")
-        self.status_text.setFixedWidth(136)
+        self.status_text.setFixedWidth(STATUS_TEXT_WIDTH)
         status.addWidget(self.status_dot)
         status.addWidget(self.status_text)
 
@@ -155,6 +164,28 @@ class DeviceRow(QFrame):
 
         self.set_chip(chip)
         self._render_details()
+
+    # -- painting ---------------------------------------------------------
+
+    def paintEvent(self, event):
+        super().paintEvent(event)               # QSS: background, hairline border, radius
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        # light from above: a faint 1 px highlight just inside the top edge
+        light = QColor(255, 255, 255, 14 if theme.current_mode() == "dark" else 150)
+        painter.setPen(light)
+        painter.drawLine(8, 1, self.width() - 9, 1)
+        # LED rail: shows the job state (or the selection) without reading any text
+        state = self.property("state")
+        token = _RAIL.get(state)
+        if token is None and self.property("selected"):
+            token = "ACCENT"
+        if self.property("compat") == "false":
+            token = "WARNING"
+        if token is not None:
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(getattr(Colors, token)))
+            painter.drawRoundedRect(QRectF(0.5, 12, 3, self.height() - 24), 1.5, 1.5)
 
     # -- selection --------------------------------------------------------
 
@@ -364,6 +395,33 @@ class DeviceRow(QFrame):
         self.progress.animate_to(value)
 
 
+class DeviceHeader(QWidget):
+    """Column captions above the rows (PORT / STAGE / STATUS), aligned with the row layout."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedHeight(20)
+        self._layout = QHBoxLayout(self)
+        self._base_right = Spacing.LG + 1 + Spacing.XS      # row padding + border + list margin
+        self._layout.setContentsMargins(Spacing.LG + 1, 0, self._base_right, 0)
+        self._layout.setSpacing(Spacing.LG)
+        gap = QWidget()
+        gap.setFixedWidth(Checkbox.SIZE)
+        self.port = TechLabel("Port · Chip")
+        self.stage = TechLabel("Stage")
+        self.stage.setFixedWidth(TRACK_WIDTH)
+        self.status = TechLabel("Status")
+        self.status.setFixedWidth(StatusDot.SIZE + Spacing.SM + STATUS_TEXT_WIDTH)
+        self._layout.addWidget(gap)
+        self._layout.addWidget(self.port, 1)
+        self._layout.addWidget(self.stage)
+        self._layout.addWidget(self.status)
+
+    def set_scrollbar_width(self, width: int) -> None:
+        """Keep the columns aligned with the rows when the list shows a vertical scrollbar."""
+        self._layout.setContentsMargins(Spacing.LG + 1, 0, self._base_right + width, 0)
+
+
 class DeviceList(QWidget):
     """Scrollable list of DeviceRow widgets with an empty state."""
 
@@ -380,6 +438,9 @@ class DeviceList(QWidget):
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
+
+        self.header = DeviceHeader()
+        self.header.setVisible(False)
 
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
@@ -403,11 +464,23 @@ class DeviceList(QWidget):
             "every two seconds. If a board is plugged in but missing, check the "
             "cable, install its USB driver, or close other programs using the port.",
             action=rescan,
+            hero=True,
+            kicker="Waiting for USB",
         )
 
+        outer.addWidget(self.header)
         outer.addWidget(self.scroll)
         outer.addWidget(self.empty)
+        self.scroll.verticalScrollBar().rangeChanged.connect(lambda *_: self._sync_header())
         self._update_empty_state()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._sync_header()
+
+    def _sync_header(self) -> None:
+        bar = self.scroll.verticalScrollBar()
+        self.header.set_scrollbar_width(max(0, self.scroll.width() - self.scroll.viewport().width()) if bar.maximum() > 0 else 0)
 
     # -- population -------------------------------------------------------
 
@@ -464,6 +537,7 @@ class DeviceList(QWidget):
     def _update_empty_state(self) -> None:
         has_rows = bool(self.rows)
         self.scroll.setVisible(has_rows)
+        self.header.setVisible(has_rows)
         self.empty.setVisible(not has_rows)
 
     # -- per-device updates ----------------------------------------------

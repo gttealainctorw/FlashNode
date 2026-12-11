@@ -1,4 +1,9 @@
 # Cloudflare Pages project (direct upload / Git integration).
 name = "flashnode"
 pages_build_output_dir = "dist"
-compatibility_date = "2025-01-01"
+compatibility_date = "2026-12-01"
+
+# Workers AI for "Probar sin clave" (functions/api/ai/free.ts). Free plan: Cloudflare stops serving when
+# the daily allocation is used, so this cannot generate charges.
+[ai]
+binding = "AI"

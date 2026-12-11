@@ -13,11 +13,12 @@ from .section_header import SectionHeader
 from .segmented import Segmented
 from .select import Select
 from .stage_indicator import StageIndicator
+from .tech_label import TechLabel
 from .toast import Toast, ToastHost
 
 __all__ = [
     "Badge", "Button", "Checkbox", "ElidedLabel", "EmptyState", "FlowLayout",
     "LinkButton", "OptionCheck", "ProgressBar", "SectionHeader", "Segmented",
-    "Select", "StageIndicator", "StatusDot", "Toast", "ToastHost",
+    "Select", "StageIndicator", "StatusDot", "TechLabel", "Toast", "ToastHost",
     "set_style_property",
 ]

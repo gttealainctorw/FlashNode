@@ -68,6 +68,7 @@ a = Analysis(
     binaries=[],
     datas=[
         ("assets", "assets"),
+        ("app/ui/assets", "app/ui/assets"),   # IBM Plex WOFF fonts + OFL licences (app/ui/fonts.py)
         ("version.json", "."),      # read by app.updater
         *collect_data_files("esptool"),   # flasher stubs: esptool/targets/stub_flasher/**/*.json
     ],

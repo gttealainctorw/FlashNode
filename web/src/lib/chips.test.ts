@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SOURCES } from '../catalog';
+import { SOURCES } from './catalog';
 import { CHIPS, chipByName, chipNameById, targetFor, usbBridgeName } from './chips';
 
 describe('chip table', () => {

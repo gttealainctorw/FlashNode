@@ -5,8 +5,8 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const out = (name) => fileURLToPath(new URL(`../public/${name}`, import.meta.url));
-const BG = [15, 17, 21];
-const BLUE = [79, 140, 255];
+const BG = [11, 13, 16];
+const BLUE = [255, 176, 32];
 
 const bolt = [[17.6, 10.2], [12.2, 17.3], [15.5, 17.3], [14.5, 21.8], [19.9, 14.6], [16.6, 14.6]];
 const pins = [

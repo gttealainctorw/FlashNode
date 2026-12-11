@@ -11,9 +11,10 @@ import type { Logger } from './log';
 import { md5Hex } from './md5';
 import type { PlanPart } from './image';
 
-export const ROM_BAUD = 115200;
-export const BAUD_RATES = [115200, 460800, 921600] as const;
-export const DEFAULT_BAUD = 460800;
+import { fallbackBaud, ROM_BAUD } from './baud';
+import { CancelledError, errorMessage } from './errors';
+
+export { BAUD_RATES, DEFAULT_BAUD, ROM_BAUD } from './baud';
 
 export interface BoardInfo {
   readonly chipName: string;
@@ -61,7 +62,7 @@ function makeTerminal(log: Logger): IEspLoaderTerminal {
   };
 }
 
-export const errorMessage = (e: unknown): string => (e instanceof Error ? `${e.name}: ${e.message}` : String(e));
+export { CancelledError, errorMessage };
 
 export class Device {
   info: BoardInfo | undefined;
@@ -78,6 +79,11 @@ export class Device {
     return this.loader !== undefined;
   }
 
+  /** Speed of the current connection (0 when disconnected). */
+  get currentBaud(): number {
+    return this.loader ? this.baud : 0;
+  }
+
   /** Must be called from a user gesture. Throws a DOMException (NotFoundError) if the user cancels. */
   static requestPort(): Promise<SerialPort> {
     return navigator.serial.requestPort();
@@ -88,9 +94,10 @@ export class Device {
     try {
       return await this.connectOnce(baud);
     } catch (e) {
-      if (baud <= ROM_BAUD) throw e;
-      this.log.error(`Connection at ${baud} baud failed (${errorMessage(e)}). Retrying at ${ROM_BAUD}.`);
-      return await this.connectOnce(ROM_BAUD);
+      const retry = fallbackBaud(baud, e);
+      if (retry === undefined) throw e;
+      this.log.error(`Connection at ${baud} baud failed (${errorMessage(e)}). Retrying at ${retry}.`);
+      return await this.connectOnce(retry);
     }
   }
 
@@ -177,9 +184,35 @@ export class Device {
     try {
       await this.flashOnce(parts, options, options.baud, hooks);
     } catch (e) {
-      if (options.baud <= ROM_BAUD) throw e;
-      this.log.error(`Flashing at ${options.baud} baud failed (${errorMessage(e)}). Retrying at ${ROM_BAUD} baud.`);
-      await this.flashOnce(parts, options, ROM_BAUD, hooks);
+      const retry = fallbackBaud(options.baud, e); // never after a cancellation
+      if (retry === undefined) throw e;
+      this.log.error(`Flashing at ${options.baud} baud failed (${errorMessage(e)}). Retrying at ${retry} baud.`);
+      await this.flashOnce(parts, options, retry, hooks);
+    }
+  }
+
+  /** The underlying esptool-js loader (only while connected). For advanced tasks such as flash checks. */
+  get esp(): ESPLoader {
+    if (!this.loader) throw new Error('The board is not connected in loader mode');
+    return this.loader;
+  }
+
+  /** Reads `length` bytes of flash starting at `offset`. `onFraction` gets 0..1; throw from it to abort. */
+  async readFlash(offset: number, length: number, onFraction: (fraction: number) => void): Promise<Uint8Array> {
+    return this.esp.readFlash(offset, length, (_packet, progress, total) => onFraction(total > 0 ? progress / total : 1));
+  }
+
+  /** JEDEC-style flash id as reported by esptool-js (manufacturer, type, capacity packed in one number). */
+  async readFlashId(): Promise<number> {
+    return this.esp.readFlashId();
+  }
+
+  /** Leaves the bootloader and runs the application (best effort, never throws). */
+  async hardReset(): Promise<void> {
+    try {
+      await this.loader?.after('hard_reset');
+    } catch (e) {
+      this.log.debug(`hard reset failed: ${errorMessage(e)}`);
     }
   }
 

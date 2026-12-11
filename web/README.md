@@ -1,114 +1,125 @@
 # FlashNode Web
 
 Browser version of [FlashNode](https://github.com/gttealainctorw/FlashNode): flash
-MicroPython or your own firmware to an ESP32 board over USB, then talk to it in a
-built-in serial monitor / REPL. Everything runs locally in the page; nothing is sent
-anywhere. MIT licensed.
+MicroPython or your own firmware to an ESP32 board over USB, turn a GitHub repository into
+a working board, manage MicroPython files, test the board and flash a whole classroom, all
+from Chrome or Edge. Flashing, files and tests run locally in the page. MIT licensed.
 
-* Vite + TypeScript (strict), **no UI framework**, no CSS framework.
+Live site: **https://flashnode.pages.dev**
+
+* Svelte 5 (runes) + TypeScript (strict) + Vite. Vitest for the logic (1300+ tests).
 * [`esptool-js`](https://github.com/espressif/esptool-js) 0.7 (Espressif, Apache-2.0) over the **Web Serial API**.
-* Vitest for the pure logic. Spanish and English UI, dark/light theme, installable PWA.
-* Self-hosted: no CDN, no web fonts, no analytics, no third-party scripts.
+* Three.js for the 3D board stage (lazy-loaded; an SVG illustration replaces it without WebGL
+  or with reduced motion).
+* IBM Plex Sans / Mono (self-hosted through `@fontsource`, SIL OFL). No CDN, no analytics,
+  no third-party scripts.
+* Cloudflare Pages Functions (`functions/`) for the three things a static page cannot do:
+  a download proxy, an AI relay and the free AI tier.
 
 ## Commands
 
 ```bash
 npm install
-npm run dev              # dev server (no CSP headers)
+npm run dev              # dev server (no CSP headers, no Functions)
 npm run fetch-firmware   # download + verify the MicroPython images into public/firmware/
-npm run build            # fetch-firmware && tsc && vite build   -> dist/
-npm run build:offline    # tsc && vite build (no network; the catalog may be empty)
+npm run build            # fetch-firmware && typecheck && vite build   -> dist/
+npm run build:offline    # typecheck && vite build (no network; the catalog may be empty)
 npm run preview          # serve dist/ with the headers of public/_headers (CSP included)
-npm test                 # vitest
-npm run typecheck
+npm test                 # vitest: src/**, scripts/**, functions/**
+npm run typecheck        # svelte-check + tsc (app) + tsc -p functions
 ```
 
 Node 22+. Web Serial needs a secure context: `https://` or `http://localhost`.
+`?demo=esp32s3` (or the **Probar sin placa** button) starts a simulated board, so every panel
+can be tried without hardware.
 
-## Browser support
+## What it does
 
-Chrome and Edge on desktop (Windows, macOS, Linux, ChromeOS). Firefox, Safari and
-mobile browsers do not implement Web Serial; the page detects `'serial' in navigator`
-and shows a "Use Chrome or Edge on desktop" card instead.
+| Tab | What you can do |
+|---|---|
+| **Grabar** | MicroPython catalog (SHA-256 pinned) or your own `.bin` / build folder; safety gate (target chip, alignment, overlaps, size); erase, backup, baud with fallback, MD5 verify. |
+| **Proyecto** | GitHub URL, ZIP, folder or pasted code → deterministic detection (release binaries, ESP Web Tools manifest, `flasher_args.json`, MicroPython, CircuitPython, Arduino, PlatformIO, ESP-IDF) → config form (secrets masked) → pin check per chip → flash or upload. Optional AI assistant on top. |
+| **Archivos** | MicroPython file manager over the raw REPL (raw-paste), verified writes, editor, run/stop with live output, `mip` packages without Wi-Fi on the board, Wi-Fi setup and Improv. |
+| **Monitor** | Serial monitor / REPL, plus a local diagnosis of crashes (Guru Meditation, brownout, reset reasons, tracebacks) with optional AI explanation. |
+| **Prueba** | Board self-test (Wi-Fi, BLE, I2C scan, LED, RAM, flash, temperature) with a printable certificate and QR; fake/flashless flash detection (JEDEC ID + optional deep test that always restores). |
+| **Aula** | Recipes (`.flashnode.json`) with a trust summary and fingerprint, several boards at once, CSV report, share links and QR, "Flashear con FlashNode" badge, printable labels. |
+| **Historial** | Flash history by MAC (IndexedDB, this browser only), CSV/JSON export, backup restore with checks. |
+| **Ajustes** | Theme (Grafito / Hoja técnica), language, baud, AI provider and keys. |
 
-## How it works
+## AI (bring your own key)
 
-1. **Connect** — `navigator.serial.requestPort()`, then esptool-js resets the board
-   into the ROM bootloader, uploads the stub and reads chip, revision, features, MAC,
-   crystal and flash size (the USB bridge is named from the vendor id).
-2. **Choose firmware** — MicroPython catalog (images served from `/firmware/`) or custom
-   files: one `.bin` + offset, several parts, or a dropped build folder with
-   `flasher_args.json`.
-3. **Validate** — pure checks before any write (see below). Catalog images are
-   re-hashed in the browser with `crypto.subtle` and compared with the pinned SHA-256.
-4. **Flash** — optional chip erase, compressed write with per-part progress, MD5
-   verification against the flash, hard reset. 460800 baud by default; if it fails the
-   whole job is retried once at 115200.
-5. **Monitor** — esptool-js releases the port (`transport.disconnect()`), a separate
-   `SerialMonitor` reopens it at 115200: output, line input, Ctrl-C / Ctrl-D, RTS reset.
+The AI is optional; every deterministic check works with it off. Providers, in the order the
+app suggests them:
+
+1. **Z.ai GLM-4.7-Flash**: free key. Z.ai has no CORS, so requests go through `/api/ai/relay`.
+2. **Probar sin clave**: GLM-4.7-Flash and Qwen3.8-27B (vision) on Cloudflare Workers AI,
+   through `/api/ai/free`, with a per-IP daily quota.
+3. SiliconFlow, Alibaba Model Studio (Qwen), OpenRouter (`:free` models), Google Gemini,
+   Groq, Cerebras, Mistral, DeepSeek, Anthropic Claude (default `claude-opus-5-5`), and
+   Ollama / LM Studio on `localhost`.
+
+Keys stay in memory unless the user ticks "Recordar en este equipo". Then they are encrypted
+with AES-GCM under a non-extractable key in IndexedDB. Secrets found in the code (Wi-Fi
+passwords, tokens) are replaced by `{{PLACEHOLDERS}}` before anything is sent, and are restored
+locally afterwards. Repository text is fenced as untrusted data. Every AI answer is
+schema-validated, shown as a proposal or diff, and never applied without the user's confirmation.
 
 ## Architecture
 
 ```
 src/
-  main.ts            bootstrap: DOM skeleton, mounts views, registers the service worker
-  store.ts           app state + tiny topic pub/sub (no framework)
-  actions.ts         application logic: connect, catalog, custom rows, plan, flash, monitor
-  catalog.ts         known MicroPython images + catalog.json cross-checks + hash comparison
-  i18n.ts            all strings (es/en), language detection, t()
-  lib/               PURE, unit-tested logic
-    image.ts         ESP image / plan validation, offset suggestions
-    chips.ts         chip table (IMAGE_CHIP_ID, bootloader offsets, USB vendors)
-    flasherArgs.ts   flasher_args.json parsing, safe paths, file matching
-    offsets.ts       hex offset parsing / formatting
-    hash.ts, md5.ts  SHA-256 (SubtleCrypto) and a tiny MD5 for flash verification
-    term.ts          text-only terminal model for serial output
-    errors.ts        error classification, log.ts logger
-  lib/device.ts      THIN ADAPTER around esptool-js (the only file that talks to hardware)
-  lib/monitor.ts     serial monitor over a Web Serial port
-  ui/                plain DOM views (dom.ts helper never uses innerHTML or style attributes)
-public/              _headers, sw.js, manifest, icons, .well-known/security.txt, firmware/
-scripts/             fetch-firmware.mjs (build time), make-icons.mjs
-firmware.sources.json  catalog source of truth (shared by the script and the app)
-firmware.lock.json     trust-on-first-use hashes for images that are not pinned yet
+  main.ts, app/        shell: status bar, 3D stage, board facts, tab router, landing, bottom bar
+  design/              tokens (graphite / datasheet themes), fonts, icons, base components
+  panels/              one lazy-loaded Svelte panel per tab + its components
+  state/               reactive stores (sessions, flash, project, mpy, ai, fleet, history, i18n…)
+  i18n/                es (default) + en strings, one file per area
+  three/               3D board stage (pure logic unit-tested; WebGL engine loaded on demand)
+  lib/
+    session/           SessionManager: one session per port, locks, Web Serial + simulated drivers
+    device.ts          thin adapter around esptool-js
+    image.ts, chips.ts, flasherArgs.ts, offsets.ts, hash.ts, md5.ts   validation core (pure)
+    repo/              GitHub client, ZIP/folder readers, project detection, release picking, plans
+    pins/              GPIO knowledge for ESP32, S2, S3, C3, C6, H2, C5, P4 (SOURCES.md)
+    mpy/               raw REPL, files, Wi-Fi, Improv, board test, mip packages, simulator
+    flashcheck/        JEDEC parsing and the deep flash test
+    ai/                providers, chat client, keystore, redaction, prompts, schema, tasks
+    fleet/             recipes, share links, QR, history, CSV, orchestrator, classroom, labels, restore, badge
+functions/             Cloudflare Pages Functions (see below)
+public/                _headers, sw.js, manifest, icons, badges, firmware/
+scripts/               fetch-firmware.mjs (build time), make-icons.mjs
+firmware.sources.json  MicroPython catalog source of truth (all images SHA-256 pinned)
 ```
 
-### Validation (`src/lib/image.ts`)
+## Pages Functions
 
-Magic `0xE9`, segment count (1–16), segment table walked to detect truncated images,
-chip id read from bytes 12–13 of the image header and compared with the connected chip
-(**mismatch blocks flashing**), merged images (0xFF padding up to the bootloader
-header, e.g. `0x1000` on classic ESP32), partition tables (`0xAA50`) and data parts
-(size/alignment only), 4 KiB alignment, no overlaps, fits the detected flash, each
-file ≤ 16 MiB. IMAGE_CHIP_ID and bootloader offsets follow esptool 5.x; a test checks
-that every catalog offset equals the bootloader offset of its chip.
+| Route | Purpose | Limits |
+|---|---|---|
+| `GET /api/proxy?url=` | Release assets and zipballs from GitHub, `*.github.io`, `micropython.org/pi/v2` and `/resources/firmware` (they send no CORS headers). | Strict allowlist, manual redirects (5) to GitHub asset hosts only, 32 MiB, responses forced to `attachment` + sandbox CSP, cached. |
+| `POST /api/ai/relay?target=` | Forwards an OpenAI-compatible request to `api.z.ai/api/paas/v4/…`. | Our origin only, 1 MiB body, only `Authorization`, `Content-Type` and `Accept` forwarded; nothing is logged or stored. |
+| `POST /api/ai/free` | The free tier on the Workers AI binding `AI`. | 64 KB input, 1.5 MB image, 2048 output tokens, 40 requests per IP per day. Workers AI's free allocation is a hard cap on the Free plan. |
 
 ## Security notes
 
-* `public/_headers` (Cloudflare Pages / Netlify): strict CSP (`default-src 'self'`, no
-  inline script or style), `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`
-  allowing only `serial`, COOP, HSTS, immutable caching for hashed assets.
-* The build emits no inline script or style; styling from JS uses classes and CSS custom
-  properties (`style.setProperty`), never `style="…"` attributes. The pre-paint theme
-  script is a same-origin file (`/theme-init.js`).
-* No `innerHTML` with dynamic data (file names, chip strings, serial output are always
-  text nodes / `textContent`); a test greps the source for banned APIs.
-* Firmware is only fetched from `/firmware/<file>` for files named in
-  `firmware.sources.json`. No URL, query or hash parameter can select a firmware URL
-  (`#catalog=<id>` only matches known ids).
-* `flasher_args.json` paths are never opened; they are matched against files the user
-  dropped, and absolute paths, drive letters and `..` are rejected.
-* The fetch script refuses https→http redirects and files over 8 MiB, and fails the
-  build on a SHA-256 mismatch (but not when the network is simply unavailable).
-* Service worker: same-origin GET only, never caches opaque/partial/error responses.
+* `public/_headers`: strict CSP (`default-src 'self'`, no inline script or style, `connect-src`
+  limited to our origin, GitHub, the AI providers that allow CORS and `localhost`), `nosniff`,
+  `Referrer-Policy: no-referrer`, `Permissions-Policy` allowing only `serial`, COOP, HSTS.
+  A test checks that every direct AI host is in `connect-src` and that relayed hosts are not.
+* No `{@html}`, `innerHTML` or `style="…"` with dynamic data; `security.test.ts` greps for them
+  and for `fetch` outside the allowed wrappers.
+* Firmware is only flashed after `lib/image.validatePlan`; catalog images are re-hashed in the
+  browser; release assets are checked against GitHub's published SHA-256 when present.
+* Repository archives are treated as hostile (entry count, total and per-file size, zip-slip,
+  symlinks, CRC). PlatformIO `extra_scripts` are flagged.
+* Generated MicroPython code never interpolates unescaped strings; Wi-Fi passwords are never
+  written to `boot.py` or logs.
 * Vulnerability reports: see `public/.well-known/security.txt`.
 
 ## Deploying
 
-See [`DEPLOY.md`](DEPLOY.md) (Spanish) for Cloudflare Pages and Netlify.
+See [`DEPLOY.md`](DEPLOY.md) (Spanish) for Cloudflare Pages.
 
 ## Not verified without hardware
 
-Real flashing, chip detection, baud fallback, hard reset and the REPL have been
-exercised only through unit tests, a mocked serial port and a stubbed device adapter.
-Test with at least one real board per chip family before announcing support.
+Real flashing, the raw REPL on real boards, Improv, the deep flash test and printing have been
+exercised through unit tests, the simulated driver and the MicroPython simulator. Test with at
+least one real board per chip family before announcing support for it.

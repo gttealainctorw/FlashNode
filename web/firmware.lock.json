@@ -1,0 +1,7 @@
+{
+  "$comment": "Trust-on-first-use hashes for images that are not pinned in firmware.sources.json.",
+  "images": {
+    "ESP32_GENERIC_S2-20241025-v1.24.0.bin": "21eba67e761f7c3e699101fe549dde4d0b12218505cdc9e80bd2ea476973dfa9",
+    "ESP32_GENERIC_S3-20241025-v1.24.0.bin": "34898c976a114bf13ad594ba3d8680f1f6faa6e58956126dbf2679139d379d84"
+  }
+}

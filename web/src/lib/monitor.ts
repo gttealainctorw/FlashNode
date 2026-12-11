@@ -15,6 +15,8 @@ export class SerialMonitor {
     private readonly port: SerialPort,
     private readonly onText: (text: string) => void,
     private readonly onEnd: (error?: unknown) => void,
+    /** Optional raw bytes tap (used by the session layer so a REPL can parse binary protocols). */
+    private readonly onBytes?: (chunk: Uint8Array) => void,
   ) {}
 
   async open(baudRate = 115200): Promise<void> {
@@ -38,7 +40,10 @@ export class SerialMonitor {
               streamEnded = true;
               break;
             }
-            if (value) this.onText(decoder.decode(value, { stream: true }));
+            if (value) {
+              this.onBytes?.(value);
+              this.onText(decoder.decode(value, { stream: true }));
+            }
           }
         } catch (e) {
           if (!this.closing) failure = e;
@@ -58,13 +63,22 @@ export class SerialMonitor {
   }
 
   async write(text: string): Promise<void> {
+    await this.writeBytes(this.encoder.encode(text));
+  }
+
+  async writeBytes(data: Uint8Array): Promise<void> {
     if (!this.port.writable) throw new Error('port is not writable');
     const writer = this.port.writable.getWriter();
     try {
-      await writer.write(this.encoder.encode(text));
+      await writer.write(data);
     } finally {
       writer.releaseLock();
     }
+  }
+
+  /** Sets DTR / RTS (true = asserted). */
+  async setSignals(signals: { dataTerminalReady?: boolean; requestToSend?: boolean }): Promise<void> {
+    await this.port.setSignals(signals);
   }
 
   /** Pulses EN low through RTS (DTR released so GPIO0 stays high) to reboot into the application. */

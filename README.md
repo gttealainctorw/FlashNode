@@ -2,8 +2,9 @@
 
 **FlashNode is an open-source tool for detecting ESP32 boards and flashing
 firmware onto them — the official MicroPython build or your own.** It comes as
-a Windows desktop application and, since 2.0, as **FlashNode Web**, which
-flashes straight from Chrome or Edge with nothing to install. Plug in a board,
+a Windows desktop application and as **FlashNode Web**
+(**https://flashnode.pages.dev**), which flashes straight from Chrome or Edge with
+nothing to install and, since 3.0, does more than the desktop app. Plug in a board,
 pick the firmware, press *Flash*: FlashNode identifies the chip, checks that the
 image really belongs on it, erases, writes, verifies and resets the board.
 
@@ -28,6 +29,26 @@ workflow:
 It is aimed at makers, educators and small teams who need to (re)flash ESP32
 boards quickly and reliably — for example preparing a batch of boards for a
 workshop.
+
+## What's new in 3.0
+
+* **FlashNode Web, rebuilt** (Svelte 5 + TypeScript) with a 3D board stage and a
+  technical "instrument" look (graphite and datasheet themes, IBM Plex type).
+* **From a GitHub link to a working board**: paste a repository, ZIP, folder or
+  code; FlashNode detects release binaries, ESP Web Tools manifests, build
+  folders, MicroPython, CircuitPython, Arduino, PlatformIO and ESP-IDF projects,
+  checks pins for the chip and flashes or uploads it.
+* **MicroPython files** (raw REPL), `mip` packages, Wi-Fi and Improv setup,
+  **board self-test** with a printable certificate, fake-flash detection.
+* **Classroom**: recipes, several boards at once, share links and QR, labels,
+  flash history by MAC and backup restore.
+* **Bring your own AI key** (optional): Z.ai GLM-4.7-Flash is suggested first
+  because its key is free; *Probar sin clave* needs no key at all; SiliconFlow,
+  Qwen, OpenRouter, Gemini, Groq, Cerebras, Mistral, DeepSeek, Claude and local
+  Ollama / LM Studio also work. Secrets are masked before anything is sent and
+  every AI answer is validated and shown before it is applied.
+* **Desktop refresh**: isometric board illustration, IBM Plex fonts, new icons
+  and theme.
 
 ## What's new in 2.0
 
@@ -80,10 +101,13 @@ See [RELEASE_NOTES.md](RELEASE_NOTES.md) for the full list.
 
 ## FlashNode Web
 
-The browser version lives in [`web/`](web/). It runs entirely in the browser —
-nothing you flash or type is uploaded — and talks to the board through the
-**Web Serial API**, so it needs **Chrome or Edge on a desktop** and an HTTPS
-page (or `localhost`).
+The browser version lives in [`web/`](web/) and is published at
+**https://flashnode.pages.dev**. Flashing, files and tests run in the browser and
+talk to the board through the **Web Serial API**, so it needs **Chrome or Edge on
+a desktop** and an HTTPS page (or `localhost`). Three small Cloudflare Pages
+Functions handle what a static page cannot: downloading GitHub releases and
+MicroPython packages (no CORS), relaying Z.ai requests and the keyless AI tier.
+Feature list and architecture: [`web/README.md`](web/README.md).
 
 * Connect → board card (chip, revision, features, MAC, flash size, USB bridge).
 * MicroPython catalog (images served by the site itself, SHA-256 checked in
@@ -361,9 +385,10 @@ esptool-js (used by FlashNode Web) is licensed under Apache-2.0.
 ## Known Limitations
 
 * Only ESP32 (D0WD-V3) was physically validated (in 1.0.0). ESP32-S2/S3/C3 and
-  all 2.0 features were tested with automated tests and simulated boards only.
-* The ESP32-S2 and ESP32-S3 MicroPython images are trust-on-first-use until
-  their SHA-256 is pinned in the catalog.
+  all 2.0 and 3.0 features were tested with automated tests and simulated boards
+  only.
+* The keyless AI tier (*Probar sin clave*) shares one daily Workers AI allowance
+  and allows 40 requests per IP per day; for regular use, add your own free key.
 * Unsigned executable and installer (SmartScreen warning on first run).
 * The optional update check is disabled until a manifest URL is configured in
   `app/config.py`.

@@ -7,6 +7,9 @@ describe('classifyError', () => {
   it('recognises a cancelled port chooser', () => {
     expect(classifyError(dom('NotFoundError', 'No port selected by the user.'))).toBe('cancelled');
   });
+  it('treats an AbortError (user pressed Stop) as cancelled', () => {
+    expect(classifyError(dom('AbortError', 'Cancelled by the user'))).toBe('cancelled');
+  });
   it('recognises a busy port and a lost device', () => {
     expect(classifyError(dom('NetworkError', "Failed to execute 'open' on 'SerialPort': Failed to open serial port."))).toBe('busy');
     expect(classifyError(dom('InvalidStateError', 'The port is already open.'))).toBe('busy');
