@@ -183,7 +183,7 @@ describe('raw channel (ByteChannel contract)', () => {
         if (!c) break;
         chunks.push(new TextDecoder().decode(c));
       }
-      expect(chunks.join('')).toContain('MicroPython (simulado)');
+      expect(chunks.join('')).toContain('MicroPython (demo)');
       await port.write('print("hola")\r');
       let out = '';
       for (let i = 0; i < 20; i++) {
@@ -280,5 +280,22 @@ describe('demo helpers', () => {
     expect(evalSimulatedLine('print("hi")')).toBe('hi\r\n');
     expect(evalSimulatedLine('__import__("os")')).toContain('SyntaxError');
     expect(evalSimulatedLine('foo')).toContain('NameError');
+  });
+  it('answers imports, division and raise like MicroPython', () => {
+    expect(evalSimulatedLine('import machine')).toBe('');
+    expect(evalSimulatedLine('from machine import Pin, I2C')).toBe('');
+    expect(evalSimulatedLine('import ssd1306')).toBe(
+      'Traceback (most recent call last):\r\n  File "<stdin>", line 1, in <module>\r\nImportError: no module named \'ssd1306\'\r\n',
+    );
+    expect(evalSimulatedLine('from umqtt.simple import MQTTClient')).toContain("no module named 'umqtt'");
+    expect(evalSimulatedLine('1/0')).toContain('ZeroDivisionError: divide by zero');
+    expect(evalSimulatedLine('7/2')).toBe('3.5\r\n');
+    expect(evalSimulatedLine('4/2')).toBe('2.0\r\n');
+    expect(evalSimulatedLine('7//2')).toBe('3\r\n');
+    expect(evalSimulatedLine('-7%3')).toBe('2\r\n');
+    expect(evalSimulatedLine("raise OSError('[Errno 19] ENODEV')")).toContain('OSError: [Errno 19] ENODEV');
+    expect(evalSimulatedLine('raise OSError(116)')).toContain('OSError: 116');
+    expect(evalSimulatedLine('raise KeyboardInterrupt')).toContain('\r\nKeyboardInterrupt\r\n');
+    expect(evalSimulatedLine('import os; os.remove("x")')).toContain('SyntaxError');
   });
 });

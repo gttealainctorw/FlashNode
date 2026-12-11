@@ -27,7 +27,13 @@
   const compact = $derived(media.narrow);
   const showDetails = $derived(!compact || expanded);
   const summary = $derived([info?.chipName ?? info?.description, info?.flashBytes ? formatBytes(info.flashBytes) : undefined, info?.mac].filter(Boolean).join(' · '));
-  const busyText = $derived(board.busy ? t('board.busy', { who: t(`owner.${board.busy.owner}`) }) : undefined);
+  // Unknown owners (a new lock name without a translation) fall back to "another task" instead of showing the raw key.
+  const ownerText = (owner: string): string => {
+    const key = `owner.${owner}`;
+    const text = t(key);
+    return text === key ? t('owner.task') : text;
+  };
+  const busyText = $derived(board.busy ? t('board.busy', { who: ownerText(board.busy.owner) }) : undefined);
 </script>
 
 {#if board.count === 0}

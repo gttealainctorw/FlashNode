@@ -69,7 +69,7 @@ let macCounter = 0;
 
 export class SimulatedDriver implements SessionDriver {
   readonly kind = 'simulated' as const;
-  readonly portLabel = 'Simulada';
+  readonly portLabel = 'Demo'; // same word in Spanish and English (the UI language can change at any time)
   private readonly opts: SimulatedOptions;
   private readonly chipName: string;
   private readonly flashBytes: number;
@@ -121,7 +121,7 @@ export class SimulatedDriver implements SessionDriver {
     macCounter = (macCounter + 1) % 256;
     const board: BoardInfo = {
       chipName: this.chipName,
-      description: `${this.chipName} (simulado)`,
+      description: `${this.chipName} (demo)`,
       revision: 1,
       features,
       mac: this.opts.mac ?? `02:F1:A5:00:00:${macCounter.toString(16).toUpperCase().padStart(2, '0')}`,
@@ -284,7 +284,7 @@ export class SimulatedDriver implements SessionDriver {
   }
 
   private banner(): string {
-    return this.opts.banner ?? `\r\nMicroPython (simulado) on ${this.chipName}\r\nType "help()" for more information.\r\n>>> `;
+    return this.opts.banner ?? `\r\nMicroPython (demo) on ${this.chipName}\r\nType "help()" for more information.\r\n>>> `;
   }
 
   private reply: SimulatedReply = (bytes) => {
@@ -319,20 +319,58 @@ export class SimulatedDriver implements SessionDriver {
   }
 }
 
-/** A deliberately tiny "interpreter" for the demo console: print('x'), integer arithmetic, help(). No eval. */
+/** Modules a generic MicroPython build for the ESP32 family ships with; importing anything else fails like on a board. */
+const DEMO_MODULES = new Set([
+  'machine', 'time', 'utime', 'network', 'os', 'uos', 'sys', 'gc', 'esp', 'esp32', 'json', 'ujson', 'math', 'random',
+  'struct', 'binascii', 'ubinascii', 'socket', 'usocket', 'select', 'bluetooth', 'neopixel', 'dht', 'onewire', 'ds18x20',
+  'framebuf', 'asyncio', 'uasyncio', 're', 'io', 'collections', 'hashlib', 'ntptime', 'webrepl', 'micropython', 'array',
+  'errno', 'heapq', 'cryptolib', 'deflate', 'requests', 'mip', 'espnow', 'platform', 'ssl', 'tls', 'vfs',
+]);
+
+function traceback(error: string): string {
+  return `Traceback (most recent call last):\r\n  File "<stdin>", line 1, in <module>\r\n${error}\r\n`;
+}
+
+/** Python's repr of a float result (`4/2` prints `2.0`, `7/2` prints `3.5`). */
+function pyFloat(n: number): string {
+  if (!Number.isFinite(n)) return n > 0 ? 'inf' : n < 0 ? '-inf' : 'nan';
+  return Number.isInteger(n) ? `${n}.0` : String(Number(n.toPrecision(12)));
+}
+
+/**
+ * A deliberately tiny "interpreter" for the demo console: print('x'), integer arithmetic and division, imports
+ * (unknown modules raise ImportError, as on a real board), `raise Error('msg')`, help(). Nothing is evaluated.
+ */
 export function evalSimulatedLine(line: string): string {
   if (line === '') return '';
   const print = /^print\(\s*(['"])(.*)\1\s*\)$/.exec(line);
   if (print) return `${print[2]}\r\n`;
-  const arith = /^(-?\d+)\s*([+\-*])\s*(-?\d+)$/.exec(line);
+  const arith = /^(-?\d+)\s*(\/\/|[+\-*/%])\s*(-?\d+)$/.exec(line);
   if (arith) {
     const a = parseInt(arith[1]!, 10);
     const b = parseInt(arith[3]!, 10);
-    const result = arith[2] === '+' ? a + b : arith[2] === '-' ? a - b : a * b;
+    const op = arith[2]!;
+    if ((op === '/' || op === '//' || op === '%') && b === 0) {
+      return traceback('ZeroDivisionError: divide by zero');
+    }
+    if (op === '/') return `${pyFloat(a / b)}\r\n`;
+    if (op === '//') return `${Math.floor(a / b)}\r\n`;
+    if (op === '%') return `${((a % b) + b) % b}\r\n`;
+    const result = op === '+' ? a + b : op === '-' ? a - b : a * b;
     return `${result}\r\n`;
   }
-  if (line === 'help()') return 'Simulated console: try print("hola") or 2+2.\r\n';
+  const imp = /^(?:import\s+([A-Za-z_][\w.]*)(?:\s+as\s+[A-Za-z_]\w*)?|from\s+([A-Za-z_][\w.]*)\s+import\s+[\w\s,*]+)$/.exec(line);
+  if (imp) {
+    const top = (imp[1] ?? imp[2] ?? '').split('.')[0]!;
+    return DEMO_MODULES.has(top) ? '' : traceback(`ImportError: no module named '${top}'`);
+  }
+  const raise = /^raise\s+([A-Za-z_]\w*)(?:\(\s*(?:(['"])(.*)\2|(-?\d+))?\s*\))?$/.exec(line);
+  if (raise) {
+    const msg = raise[3] ?? raise[4];
+    return traceback(msg !== undefined && msg !== '' ? `${raise[1]}: ${msg}` : raise[1]!);
+  }
+  if (line === 'help()') return 'Simulated console: try print("hola"), 2+2, 1/0 or import ssd1306.\r\n';
   const name = /^[A-Za-z_]\w*$/.exec(line);
-  if (name) return `Traceback (most recent call last):\r\n  File "<stdin>", line 1, in <module>\r\nNameError: name '${line}' isn't defined\r\n`;
+  if (name) return traceback(`NameError: name '${line}' isn't defined`);
   return 'SyntaxError: invalid syntax\r\n';
 }
