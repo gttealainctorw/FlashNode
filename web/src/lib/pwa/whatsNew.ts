@@ -11,6 +11,7 @@ export const SEEN_KEY = 'flashnode.seen_version';
 /** i18n keys of the notes, by minor version. Add an entry for each release that should announce itself. */
 export const NOTES: Readonly<Record<string, readonly string[]>> = {
   '3.1': ['whatsnew.3_1.editor', 'whatsnew.3_1.problems', 'whatsnew.3_1.open'],
+  '3.2': ['whatsnew.3_2.look', 'whatsnew.3_2.link', 'whatsnew.3_2.board'],
 };
 
 export function parseVersion(text: string | null | undefined): number[] | undefined {

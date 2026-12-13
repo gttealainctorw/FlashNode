@@ -346,6 +346,9 @@ export const en = {
   'whatsnew.3_1.editor': 'Project → Editor: a code editor in the style of VS Code, with explorer, tabs, syntax colours, autocompletion and the usual shortcuts.',
   'whatsnew.3_1.problems': 'Python mistakes, such as a bracket that is never closed, are marked as you type.',
   'whatsnew.3_1.open': 'Open a GitHub, ZIP or folder project in the editor to retouch it; the Files tab uses the same editor.',
+  'whatsnew.3_2.look': 'A new look: a dark theme that is easier to read, new type, and gold instead of green for everything that went well.',
+  'whatsnew.3_2.link': 'The connection shows TX/RX lights like a USB-serial adapter, and verified firmware carries a gold seal with its SHA-256.',
+  'whatsnew.3_2.board': 'The 3D board changes shape with the detected chip and opens up into layers the first time it is detected.',
   'whatsnew.try': 'Try the editor',
   'whatsnew.close': 'Got it',
 } as const;
@@ -696,6 +699,9 @@ export const es: Record<keyof typeof en, string> = {
   'whatsnew.3_1.editor': 'Proyecto → Editor: un editor de código al estilo de VS Code, con explorador, pestañas, colores, autocompletado y los atajos de siempre.',
   'whatsnew.3_1.problems': 'Los errores de Python, como un paréntesis que nunca se cierra, se marcan mientras escribes.',
   'whatsnew.3_1.open': 'Abre en el editor un proyecto de GitHub, ZIP o carpeta para retocarlo; la pestaña Archivos usa el mismo editor.',
+  'whatsnew.3_2.look': 'Nuevo aspecto: un tema oscuro que se lee mejor, letra nueva y dorado en lugar de verde para todo lo que salió bien.',
+  'whatsnew.3_2.link': 'La conexión muestra luces TX/RX como un adaptador USB-serie, y el firmware verificado lleva un sello dorado con su SHA-256.',
+  'whatsnew.3_2.board': 'La placa 3D cambia de forma según el chip detectado y se abre en capas la primera vez que se detecta.',
   'whatsnew.try': 'Probar el editor',
   'whatsnew.close': 'Entendido',
 };

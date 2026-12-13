@@ -1,3 +1,28 @@
+# FlashNode 3.2.0
+
+Web only. A new look built on the printed circuit board itself; the desktop app
+is unchanged.
+
+* **Palette "máscara"**: a carbon-grey dark theme that is easier to read and a
+  warm light one. Three signal colours, one job each: orange to act, gold (the
+  colour of ENIG pads) for correct and verified, coral for errors. No more
+  traffic-light green. Every WCAG contrast check passes in both themes.
+* **Type**: Instrument Sans and Geist Mono, self-hosted (SIL OFL). Regular
+  weight everywhere; bold only on the primary action.
+* **Components**: keycap buttons with the shortcut printed in the corner, panels
+  with a silkscreen designator, silkscreen-outlined notices and results, square
+  switches and a segmented progress meter.
+* **Connection**: a USB plug with TX/RX lights instead of a green dot. RX glows
+  while linked; both blink while data moves.
+* **Verified**: a gold seal with the SHA-256 fingerprint that was checked.
+* **Readouts**: flash size and progress in the dot-matrix face of the logo.
+* **3D board**: matte black mask with gold pads and pins, colours from the
+  theme, a rise-in entrance, a swap animation when the chip changes the board
+  shape, and a short exploded view the first time each board shape is detected.
+  Nothing moves when the system asks for reduced motion.
+* **What's new card** for 3.2; the *Probar el editor* button stays with the 3.1
+  notes.
+
 # FlashNode 3.1.1
 
 Web only. People with FlashNode open, in a tab or installed as an app, now hear

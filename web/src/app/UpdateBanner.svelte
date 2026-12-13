@@ -46,7 +46,7 @@
     </div>
     <div class="actions">
       <Button size="sm" variant="ghost" onclick={done}>{t('whatsnew.close')}</Button>
-      <Button size="sm" variant="primary" icon="edit" onclick={() => void tryEditor()}>{t('whatsnew.try')}</Button>
+      {#if appUpdate.whatsNew === '3.1'}<Button size="sm" variant="primary" icon="edit" onclick={() => void tryEditor()}>{t('whatsnew.try')}</Button>{/if}
     </div>
   </section>
 {/if}
