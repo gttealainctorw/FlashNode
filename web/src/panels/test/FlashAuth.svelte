@@ -204,7 +204,7 @@
   }
   h4 {
     font-size: var(--fs-base);
-    font-weight: 600;
+    font-weight: 400;
   }
   .confirm {
     display: flex;

@@ -170,7 +170,7 @@
   .chiptext {
     fill: #3b434b;
     font-family: var(--font-mono);
-    font-weight: 500;
+    font-weight: 400;
     letter-spacing: 0.04em;
   }
   .led {

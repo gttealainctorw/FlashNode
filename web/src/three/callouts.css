@@ -77,7 +77,7 @@
   border-radius: 3px;
   background: var(--_bg);
   color: var(--_fg);
-  font: 500 11px/1.35 var(--fn-font-mono, 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
+  font: 400 11px/1.35 var(--fn-font-mono, 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
   white-space: nowrap;

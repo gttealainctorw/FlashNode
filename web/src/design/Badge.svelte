@@ -13,12 +13,13 @@
     align-items: center;
     gap: var(--s-1);
     padding: 1px var(--s-2);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--r-1);
-    background: var(--surface-sunken);
+    border: 1px solid var(--silk);
+    border-radius: 0;
+    background: transparent;
     color: var(--text-2);
+    font-family: var(--font-mono);
     font-size: var(--fs-label);
-    font-weight: 500;
+    font-weight: 400;
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
     line-height: 16px;

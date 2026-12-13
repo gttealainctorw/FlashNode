@@ -20,7 +20,7 @@
     color: var(--text-2);
     font-family: var(--font-mono);
     font-size: var(--fs-label);
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1;
   }
 </style>

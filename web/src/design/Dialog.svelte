@@ -90,11 +90,12 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--s-3);
-    padding: var(--s-3) var(--s-3) var(--s-3) var(--s-5);
+    padding: var(--s-2) var(--s-3) var(--s-2) var(--s-5);
     border-bottom: 1px solid var(--border);
+    background: linear-gradient(var(--surface-2), var(--surface-1));
   }
   h2 {
-    font-size: var(--fs-lg);
+    font-size: var(--fs-base);
   }
   .body {
     padding: var(--s-5);

@@ -189,7 +189,7 @@
   }
   .here {
     padding: 2px var(--s-1);
-    font-weight: 600;
+    font-weight: 400;
   }
   .sep {
     color: var(--text-2);

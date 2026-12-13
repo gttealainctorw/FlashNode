@@ -40,12 +40,11 @@
   .seg {
     display: inline-flex;
     max-width: 100%;
-    padding: 2px;
-    gap: 2px;
+    padding: 0;
+    gap: 0;
     border: 1px solid var(--control-border);
-    border-radius: var(--r-2);
+    border-radius: var(--r-1);
     background: var(--surface-sunken);
-    box-shadow: var(--shadow-inset);
   }
   .opt {
     position: relative;
@@ -58,10 +57,10 @@
     min-height: 30px;
     padding: var(--s-1) var(--s-3);
     text-align: center;
-    border-radius: var(--r-1);
+    border-radius: 0;
     color: var(--text-2);
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
     line-height: 1.2;
     transition: background var(--dur) var(--ease);
@@ -69,10 +68,12 @@
   .opt:hover:not(.off):not(.on) {
     color: var(--text);
   }
+  .opt + :global(.opt) {
+    border-left: 1px solid var(--border-strong);
+  }
   .opt.on {
-    background: var(--surface-2);
-    color: var(--text);
-    box-shadow: var(--shadow-1);
+    background: var(--text);
+    color: var(--bg);
   }
   .opt.off {
     opacity: 0.45;

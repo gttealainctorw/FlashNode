@@ -84,7 +84,7 @@
   }
   .pname {
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
     overflow-wrap: anywhere;
   }
   .pmeta {
@@ -120,7 +120,7 @@
     align-items: center;
     gap: var(--s-2);
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
   }
   .verdict.ok {
     color: var(--ok);

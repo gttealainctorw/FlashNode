@@ -55,7 +55,7 @@
     width: 36px;
     height: 20px;
     border: 1px solid var(--control-border);
-    border-radius: var(--r-2);
+    border-radius: 2px;
     background: var(--surface-sunken);
     box-shadow: var(--shadow-inset);
     transition: background var(--dur) var(--ease);
@@ -66,19 +66,20 @@
     left: 2px;
     width: 14px;
     height: 14px;
-    border-radius: var(--r-1);
+    border-radius: 1px;
     background: var(--text-2);
     transition:
       transform var(--dur) var(--ease),
       background var(--dur) var(--ease);
   }
   input:checked + .track {
-    background: color-mix(in srgb, var(--accent) 28%, var(--surface-sunken));
-    border-color: var(--accent);
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+    box-shadow: none;
   }
   input:checked + .track .thumb {
     transform: translateX(16px);
-    background: var(--accent);
+    background: var(--on-accent);
   }
   .row:has(input:focus-visible) .track {
     outline: 2px solid var(--accent);
@@ -86,7 +87,7 @@
   }
   .text {
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
   }
   .hint {
     margin-left: calc(36px + var(--s-3));

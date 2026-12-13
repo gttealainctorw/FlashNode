@@ -202,7 +202,7 @@
   .facts th {
     padding: 2px var(--s-3) 2px 0;
     text-align: left;
-    font-weight: 500;
+    font-weight: 400;
     color: GrayText;
   }
   .res {

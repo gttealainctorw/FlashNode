@@ -119,6 +119,16 @@
     min-height: 0;
     overflow: hidden;
     background: var(--stage-bg);
+    /* The 3D engine and its callouts read these. */
+    --fn-accent: var(--accent);
+    --fn-ok: var(--ok);
+    --fn-err: var(--err);
+    --fn-info: var(--info);
+    --fn-warn: var(--warn);
+    --fn-text: var(--text);
+    --fn-surface-2: var(--surface-2);
+    --fn-border: var(--border-strong);
+    --fn-font-mono: var(--font-mono);
   }
   .canvas {
     position: absolute;

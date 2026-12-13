@@ -192,7 +192,7 @@
   }
   .pname {
     font-size: var(--fs-sm);
-    font-weight: 600;
+    font-weight: 400;
   }
   .pver {
     font-size: var(--fs-sm);
@@ -260,7 +260,7 @@
   }
   h4 {
     font-size: var(--fs-base);
-    font-weight: 600;
+    font-weight: 400;
   }
   .plist {
     display: flex;

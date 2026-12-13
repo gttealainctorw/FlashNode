@@ -133,7 +133,7 @@
     min-width: 0;
   }
   .name {
-    font-weight: 600;
+    font-weight: 400;
     font-size: var(--fs-sm);
   }
   .msg {

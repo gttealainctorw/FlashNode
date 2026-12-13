@@ -142,7 +142,7 @@
     background: var(--surface-2);
     color: var(--text);
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
   }
   .pick:focus-within .btn-like {
     outline: 2px solid var(--accent);

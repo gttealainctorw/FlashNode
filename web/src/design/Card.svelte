@@ -19,7 +19,7 @@
   {#if title || actions}
     <header class="head">
       <div class="titles">
-        {#if eyebrow}<span class="label">{eyebrow}</span>{/if}
+        {#if eyebrow}<span class="ref">{eyebrow}</span>{/if}
         {#if title}<h3>{title}</h3>{/if}
       </div>
       {#if actions}<div class="actions">{@render actions()}</div>{/if}
@@ -29,32 +29,58 @@
 </section>
 
 <style>
+  /* A docked panel: header bar lit from above, the eyebrow printed as a silkscreen designator. */
   .card {
-    border: 1px solid var(--border);
     border-radius: var(--r-2);
     background: var(--surface-1);
-    box-shadow: var(--shadow-1);
+    box-shadow:
+      inset 0 0 0 1px var(--border),
+      inset 0 1px 0 var(--hl),
+      0 1px 2px rgb(0 0 0 / 0.2);
     min-width: 0;
   }
   .sunken {
     background: var(--surface-sunken);
-    box-shadow: var(--shadow-inset);
+    box-shadow:
+      inset 0 0 0 1px var(--border),
+      var(--shadow-inset);
   }
   .head {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: var(--s-3);
-    padding: var(--s-3) var(--s-4);
+    min-height: 38px;
+    padding: var(--s-1) var(--s-3) var(--s-1) var(--s-4);
     border-bottom: 1px solid var(--border);
+    border-radius: var(--r-2) var(--r-2) 0 0;
+    background: linear-gradient(var(--surface-2), var(--surface-1));
   }
   .titles {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    gap: var(--s-2);
     min-width: 0;
   }
+  .ref {
+    flex: none;
+    height: 17px;
+    padding: 0 5px;
+    font: 400 10.5px/17px var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    box-shadow: inset 0 0 0 1px var(--silk);
+    white-space: nowrap;
+  }
   h3 {
-    font-size: var(--fs-base);
+    font-size: var(--fs-sm);
+    font-weight: 400;
+    letter-spacing: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .actions {
     display: flex;

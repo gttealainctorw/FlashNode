@@ -331,7 +331,7 @@
   }
   .stat strong {
     font-size: var(--fs-xl);
-    font-weight: 500;
+    font-weight: 400;
   }
   .stat.ok strong {
     color: var(--ok);

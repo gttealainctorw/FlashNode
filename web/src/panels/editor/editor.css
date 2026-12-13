@@ -6,7 +6,7 @@
  */
 :root,
 :root[data-theme='dark'] {
-  --ed-bg: #0e1115;
+  --ed-bg: #191d22;
   --ed-gutter: #7d8893;
   --syn-keyword: #d3a6ff;
   --syn-string: #9fd480;
@@ -18,11 +18,11 @@
   --syn-meta: #ff8e80;
   --syn-property: #c9d3dc;
   --syn-operator: #b5c0ca;
-  --syn-invalid: #ff5a4f;
+  --syn-invalid: #ff7b72;
 }
 
 :root[data-theme='light'] {
-  --ed-bg: #ebe7dc;
+  --ed-bg: #efeeea;
   --ed-gutter: #5f6168;
   --syn-keyword: #6e2fb0;
   --syn-string: #2b6218;
@@ -225,7 +225,7 @@
 .fn-cm .cm-completionMatchedText {
   text-decoration: none;
   color: var(--accent-text);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .fn-cm .cm-completionIcon {
@@ -303,7 +303,7 @@
 }
 .fn-cm .tok-heading,
 .fn-cm .tok-strong {
-  font-weight: 600;
+  font-weight: 400;
 }
 .fn-cm .tok-emphasis {
   font-style: italic;

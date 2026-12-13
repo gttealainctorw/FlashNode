@@ -165,7 +165,7 @@
     background: none;
     color: var(--text);
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
   }
   .dtoggle[aria-expanded='true'] :global(.icon) {
     transform: rotate(90deg);

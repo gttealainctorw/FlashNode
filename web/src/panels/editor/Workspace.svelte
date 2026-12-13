@@ -505,7 +505,7 @@
     border-radius: var(--r-1);
     background: var(--surface-2);
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
     list-style: none;
     user-select: none;
@@ -686,7 +686,7 @@
     border-radius: 3px;
     font-family: var(--font-mono);
     font-size: 9px;
-    font-weight: 600;
+    font-weight: 400;
     line-height: 15px;
     text-align: center;
     color: var(--text-2);

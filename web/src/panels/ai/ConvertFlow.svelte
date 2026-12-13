@@ -156,7 +156,7 @@
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
     color: var(--text-2);
-    font-weight: 500;
+    font-weight: 400;
   }
   .reasons {
     display: flex;

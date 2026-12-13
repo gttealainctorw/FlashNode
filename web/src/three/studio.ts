@@ -29,8 +29,8 @@ interface ThemeLook {
     pool: number;
 }
 
-const DARK: ThemeLook = { env: 0.85, key: 2.7, keyColor: '#fff1dc', rim: 3.2, rimColor: '#ffb86b', hemi: 0.1, exposure: 1.05, pool: 0.1 };
-const LIGHT: ThemeLook = { env: 1.0, key: 2.2, keyColor: '#fffaf1', rim: 1.4, rimColor: '#dfe9ff', hemi: 0.35, exposure: 1.0, pool: 0 };
+const DARK: ThemeLook = { env: 1.0, key: 2.6, keyColor: '#ffffff', rim: 2.4, rimColor: '#e4ebf5', hemi: 0.15, exposure: 1.05, pool: 0.07 };
+const LIGHT: ThemeLook = { env: 1.1, key: 2.3, keyColor: '#ffffff', rim: 1.2, rimColor: '#ffffff', hemi: 0.4, exposure: 0.98, pool: 0 };
 
 export interface Studio {
   setThemeMix(mix: number): void;

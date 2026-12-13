@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import DotText from './DotText.svelte';
 
   interface Props {
     /** 0..1; ignored when `indeterminate`. */
@@ -18,7 +19,7 @@
 <div class="prog">
   <div class="line">
     <span class="label">{label}</span>
-    {#if !indeterminate}<span class="pct mono tnum">{pct}%</span>{/if}
+    {#if !indeterminate}<span class="pct" aria-hidden="true"><DotText text="{pct}%" size={15} tone={tone === 'accent' ? 'text' : tone} /></span>{/if}
   </div>
   <div
     class="bar {tone}"
@@ -47,31 +48,32 @@
     gap: var(--s-3);
   }
   .pct {
-    font-size: var(--fs-sm);
+    font-size: var(--fs-lg);
+    line-height: 1;
     color: var(--text);
   }
+  /* A level meter: the fill is cut into segments by a mask, so it reads like an LED bar. */
   .bar {
     position: relative;
-    height: 10px;
-    border: 1px solid var(--control-border);
-    border-radius: var(--r-1);
-    background: var(--surface-sunken);
-    box-shadow: var(--shadow-inset);
+    height: 12px;
+    background: repeating-linear-gradient(90deg, var(--border) 0 6px, transparent 6px 9px);
     overflow: hidden;
   }
   .fill {
     height: 100%;
     background: var(--accent);
-    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+    -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 9px);
+    mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 9px);
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 50%, transparent));
     transition: width 120ms linear;
   }
   .ok .fill {
     background: var(--ok);
-    box-shadow: none;
+    filter: none;
   }
   .err .fill {
     background: var(--err);
-    box-shadow: none;
+    filter: none;
   }
   .indeterminate .fill {
     width: 35%;

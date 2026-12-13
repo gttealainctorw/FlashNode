@@ -58,22 +58,25 @@ describe.each([
   });
 });
 
-describe('spec palette (docs 2.3)', () => {
+describe('spec palette (PCB solder mask)', () => {
   it('uses the specified dark values', () => {
-    expect(dark['bg']).toBe('#0b0d10');
-    expect(dark['surface-1']).toBe('#12161b');
-    expect(dark['surface-2']).toBe('#171c22');
-    expect(dark['border']).toBe('#262d36');
-    expect(dark['text']).toBe('#e8ecef');
-    expect(dark['text-2']).toBe('#9aa4ae');
-    expect(dark['accent']).toBe('#ffb020');
-    expect(dark['ok']).toBe('#3ddc97');
-    expect(dark['err']).toBe('#ff5a4f');
-    expect(dark['info']).toBe('#5ab0ff');
+    expect(dark['bg']).toBe('#1d2227');
+    expect(dark['surface-1']).toBe('#272d34');
+    expect(dark['surface-2']).toBe('#313841');
+    expect(dark['border']).toBe('#3f4750');
+    expect(dark['text']).toBe('#f3f5f6');
+    expect(dark['accent']).toBe('#ff6a2a');
+    expect(dark['ok']).toBe('#dcbb72');
   });
   it('uses the specified light paper, ink and accent', () => {
-    expect(light['bg']).toBe('#f4f1ea');
-    expect(light['text']).toBe('#14171a');
-    expect(light['accent']).toBe('#d9480f');
+    expect(light['bg']).toBe('#e8e7e3');
+    expect(light['text']).toBe('#141414');
+    expect(light['accent-strong']).toBe('#ff5a1f');
+  });
+  it('never uses a traffic-light green for "correct"', () => {
+    for (const t of [dark, light]) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(t['ok']!.slice(i, i + 2), 16)) as [number, number, number];
+      expect(g > r && g > b).toBe(false);
+    }
   });
 });

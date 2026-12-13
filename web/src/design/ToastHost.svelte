@@ -29,31 +29,43 @@
     width: min(360px, calc(100vw - var(--s-8)));
     pointer-events: none;
   }
+  /* Toasts are outlined like a silkscreen box; the tone only colours the outline and its pin-1 mark. */
   .toast {
+    --tone: var(--silk);
+    position: relative;
     pointer-events: auto;
     display: flex;
     align-items: flex-start;
     gap: var(--s-3);
-    padding: var(--s-3);
-    border: 1px solid var(--border-strong);
-    border-left-width: 3px;
-    border-radius: var(--r-1);
+    padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+    border: 1px solid color-mix(in srgb, var(--tone) 60%, transparent);
+    border-radius: 0;
     background: var(--surface-2);
     box-shadow: var(--shadow-2);
     font-size: var(--fs-sm);
   }
+  .toast::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--tone);
+  }
   .toast.ok {
-    border-left-color: var(--ok);
+    --tone: var(--ok);
   }
   .toast.err {
-    border-left-color: var(--err);
+    --tone: var(--err);
   }
   .toast.warn,
   .toast.accent {
-    border-left-color: var(--warn);
+    --tone: var(--warn);
   }
   .toast.info {
-    border-left-color: var(--info);
+    --tone: var(--info);
   }
   .txt {
     flex: 1;

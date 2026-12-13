@@ -22,8 +22,8 @@ export interface BoardMaterials {
 export function createMaterials(res: Resources, brushed: Texture): BoardMaterials {
   const t = <M extends { dispose(): void }>(m: M): M => res.track(m);
   return {
-    pcbSide: t(new MeshStandardMaterial({ color: new Color('#5a5a49'), roughness: 0.72, metalness: 0 })),
-    gold: t(new MeshStandardMaterial({ color: new Color('#e0b050'), roughness: 0.24, metalness: 1 })),
+    pcbSide: t(new MeshStandardMaterial({ color: new Color('#2a3036'), roughness: 0.7, metalness: 0 })),
+    gold: t(new MeshStandardMaterial({ color: new Color('#dcc59a'), roughness: 0.26, metalness: 1 })),
     steel: t(
       new MeshPhysicalMaterial({
         color: new Color('#8d949c'),
@@ -38,7 +38,7 @@ export function createMaterials(res: Resources, brushed: Texture): BoardMaterial
     rubber: t(new MeshStandardMaterial({ color: new Color('#08090a'), roughness: 0.94, metalness: 0, envMapIntensity: 0.35 })),
     ceramic: t(new MeshStandardMaterial({ color: new Color('#d8d6cd'), roughness: 0.6, metalness: 0 })),
     icBody: t(new MeshStandardMaterial({ color: new Color('#15181b'), roughness: 0.46, metalness: 0.05 })),
-    capTan: t(new MeshStandardMaterial({ color: new Color('#a07d55'), roughness: 0.55, metalness: 0 })),
+    capTan: t(new MeshStandardMaterial({ color: new Color('#3a3936'), roughness: 0.55, metalness: 0 })),
     resistor: t(new MeshStandardMaterial({ color: new Color('#0b0c0d'), roughness: 0.4, metalness: 0 })),
     solder: t(new MeshStandardMaterial({ color: new Color('#b9bdc2'), roughness: 0.3, metalness: 1 })),
     moduleSub: t(new MeshStandardMaterial({ color: new Color('#ffffff'), roughness: 0.5, metalness: 0, side: DoubleSide })),

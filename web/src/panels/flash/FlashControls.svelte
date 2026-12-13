@@ -169,27 +169,35 @@
     font-size: var(--fs-sm);
     color: var(--warn);
   }
+  /* Results are silkscreen boxes: the tone colours the outline, never fills the box. */
   .result {
+    --tone: var(--silk);
     display: flex;
     gap: var(--s-3);
     padding: var(--s-4);
-    border: 1px solid var(--border-strong);
-    border-left-width: 3px;
-    border-radius: var(--r-1);
+    border: 1px solid color-mix(in srgb, var(--tone) 65%, transparent);
+    border-radius: 0;
     background: var(--surface-sunken);
     font-size: var(--fs-sm);
   }
+  .result strong {
+    font-weight: 400;
+    font-size: var(--fs-base);
+  }
   .result.ok {
-    border-left-color: var(--ok);
+    --tone: var(--ok);
+  }
+  .result.ok strong {
+    color: var(--ok);
   }
   .result.ok :global(.icon) {
     color: var(--ok);
   }
   .result.warn {
-    border-left-color: var(--warn);
+    --tone: var(--warn);
   }
   .result.err {
-    border-left-color: var(--err);
+    --tone: var(--err);
   }
   .result.err :global(.icon) {
     color: var(--err);

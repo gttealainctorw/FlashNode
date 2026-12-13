@@ -1,91 +1,104 @@
 /*
- * FlashNode design tokens ("banco de pruebas").
- * Dark "grafito" is the default; light "hoja técnica" is selected with <html data-theme="light">.
- * One accent only (amber phosphor). Text colours must pass WCAG AA (see tokens.contrast.test.ts).
- * 4px grid, radii 4-6px, layered surfaces lit from above.
+ * FlashNode design tokens ("máscara de PCB").
+ * Dark "máscara" is the default; light "hoja técnica" is selected with <html data-theme="light">.
+ * Three signal colours, one job each: orange = act, gold (ENIG pads) = correct/verified, coral = error.
+ * Text colours must pass WCAG AA (see tokens.contrast.test.ts). 4px grid, small radii, silkscreen outlines.
  */
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
 
   /* surfaces, from the back to the front */
-  --bg: #0b0d10;
-  --surface-sunken: #0e1115;
-  --surface-1: #12161b;
-  --surface-2: #171c22;
-  --border: #262d36;
-  --border-strong: #38424d;
-  --control-border: #66717e;
+  --bg: #1d2227;
+  --surface-sunken: #191d22;
+  --surface-1: #272d34;
+  --surface-2: #313841;
+  --border: #3f4750;
+  --border-strong: #56606b;
+  --control-border: #8a949e;
 
-  --text: #e8ecef;
-  --text-2: #9aa4ae;
+  --text: #f3f5f6;
+  --text-2: #b3bcc4;
 
-  /* the single accent */
-  --accent: #ffb020;
-  --accent-strong: #ffb020; /* fill of primary buttons */
-  --accent-hover: #ffc04d;
-  --accent-text: #ffb020; /* accent used as text */
-  --on-accent: #14100a; /* text on --accent-strong */
+  /* the action colour */
+  --accent: #ff6a2a;
+  --accent-strong: #ff6a2a; /* fill of primary buttons */
+  --accent-hover: #ff8d5c;
+  --accent-text: #ff8d5c; /* accent used as text */
+  --on-accent: #1b0b02; /* text on --accent-strong */
 
-  /* status */
-  --ok: #3ddc97;
-  --err: #ff5a4f;
-  --info: #5ab0ff;
-  --warn: #ffb020;
-  --on-status: #0b0d10;
+  /* status: gold for "correct", not traffic-light green */
+  --ok: #dcbb72;
+  --err: #ff7b72;
+  --info: #9cc4ec;
+  --warn: #f5a65b;
+  --on-status: #15181b;
+
+  /* PCB details */
+  --stage: #171b1f;
+  --stage-dot: rgb(255 255 255 / 0.07);
+  --silk: rgb(236 240 243 / 0.34);
+  --gold: #d9b66c;
+  --hl: rgb(255 255 255 / 0.05);
 
   /* depth: top highlight + physical shadow */
-  --shadow-1: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.5);
-  --shadow-2: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 2px 4px rgb(0 0 0 / 0.45), 0 12px 24px -8px rgb(0 0 0 / 0.55);
-  --shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.55);
-  --stage-bg: radial-gradient(120% 90% at 50% 0%, #1a2028 0%, #0e1115 70%);
-  --scrim: rgb(5 6 8 / 0.7);
+  --shadow-1: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.45);
+  --shadow-2: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 24px -8px rgb(0 0 0 / 0.5);
+  --shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.5);
+  --stage-bg: radial-gradient(var(--stage-dot) 1px, transparent 1.3px) 0 0 / 16px 16px, var(--stage);
+  --scrim: rgb(12 14 17 / 0.7);
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --bg: #f4f1ea;
-  --surface-sunken: #ebe7dc;
-  --surface-1: #fbf9f4;
-  --surface-2: #ffffff;
-  --border: #d6cfbf;
-  --border-strong: #b9b09c;
-  --control-border: #8a826f;
+  --bg: #e8e7e3;
+  --surface-sunken: #efeeea;
+  --surface-1: #f5f4f0;
+  --surface-2: #fcfbf8;
+  --border: #d0cec7;
+  --border-strong: #b3b1a9;
+  --control-border: #85837b;
 
-  --text: #14171a;
-  --text-2: #4a5158;
+  --text: #141414;
+  --text-2: #55544d;
 
-  --accent: #d9480f;
-  --accent-strong: #c2410c;
-  --accent-hover: #a8360a;
-  --accent-text: #a8360a;
-  --on-accent: #ffffff;
+  --accent: #e24600;
+  --accent-strong: #ff5a1f;
+  --accent-hover: #ff7a45;
+  --accent-text: #ad3500;
+  --on-accent: #140a05;
 
-  --ok: #0a6f43;
+  --ok: #7f5d12;
   --err: #b8231a;
   --info: #18579b;
-  --warn: #7c4e00;
+  --warn: #8f4a00;
   --on-status: #ffffff;
 
-  --shadow-1: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1px 2px rgb(60 50 30 / 0.16);
-  --shadow-2: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 4px rgb(60 50 30 / 0.12), 0 12px 24px -8px rgb(60 50 30 / 0.22);
-  --shadow-inset: inset 0 1px 2px rgb(60 50 30 / 0.18);
-  --stage-bg: radial-gradient(120% 90% at 50% 0%, #fffdf8 0%, #e9e4d6 75%);
-  --scrim: rgb(244 241 234 / 0.75);
+  --stage: #efeeea;
+  --stage-dot: rgb(0 0 0 / 0.09);
+  --silk: rgb(20 20 20 / 0.32);
+  --gold: #a07c2c;
+  --hl: rgb(255 255 255 / 0.7);
+
+  --shadow-1: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1px 2px rgb(40 36 28 / 0.14);
+  --shadow-2: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 4px rgb(40 36 28 / 0.1), 0 12px 24px -8px rgb(40 36 28 / 0.2);
+  --shadow-inset: inset 0 1px 2px rgb(40 36 28 / 0.16);
+  --stage-bg: radial-gradient(var(--stage-dot) 1px, transparent 1.3px) 0 0 / 16px 16px, var(--stage);
+  --scrim: rgb(232 231 227 / 0.75);
 }
 
 :root {
   /* type */
-  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   --fs-label: 0.6875rem; /* 11px, uppercase technical labels */
   --fs-sm: 0.8125rem; /* 13px */
   --fs-base: 0.9375rem; /* 15px */
   --fs-lg: 1.125rem;
   --fs-xl: 1.5rem;
   --fs-hero: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
-  --tracking-label: 0.08em;
+  --tracking-label: 0.06em;
 
   /* 4px grid */
   --s-1: 4px;
@@ -98,9 +111,9 @@
   --s-10: 40px;
   --s-12: 48px;
 
-  /* radii: 4-6px only */
-  --r-1: 4px;
-  --r-2: 6px;
+  /* radii: small, like a machined part */
+  --r-1: 3px;
+  --r-2: 4px;
 
   --bar-h: 44px;
   --tabbar-h: 56px;

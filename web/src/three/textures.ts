@@ -4,8 +4,8 @@ import { CanvasTexture, ClampToEdgeWrapping, LinearFilter, LinearMipmapLinearFil
 import type { LabelLines } from './chips';
 import { footprints, rectLeft, tracePaths, type BoardSpec, type ModuleSpec } from './layout';
 
-export const MONO = '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace';
-export const SANS = '"IBM Plex Sans", system-ui, "Segoe UI", Roboto, sans-serif';
+export const MONO = '"Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+export const SANS = '"Instrument Sans", system-ui, "Segoe UI", Roboto, sans-serif';
 
 export function makeCanvas(w: number, h: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
@@ -75,16 +75,11 @@ interface PcbPalette {
   goldHi: string;
 }
 
-const PCB_COLOR: PcbPalette = {
-  mask: '#0d151a',
-  pour: '#111c22',
-  trace: '#1d3138',
-  via: '#27414a',
-  hole: '#03070a',
-  silk: '#dde5e8',
-  gold: '#bf9440',
-  goldHi: '#e9cd7e',
-};
+// Matte black solder mask with ENIG (gold) pads, the same gold the UI uses for "verified".
+const PCB_GRAPHITE: PcbPalette = { mask: '#111519', pour: '#151a1f', trace: '#1c2228', via: '#3a4148', hole: '#050607', silk: '#dfe3e6', gold: '#a8884a', goldHi: '#d6b56f' };
+const PCB_WHITE: PcbPalette = { mask: '#dedcd6', pour: '#d8d6d0', trace: '#cbc9c2', via: '#c4c3bd', hole: '#2a2a2a', silk: '#3d4044', gold: '#b08f4c', goldHi: '#d9b874' };
+const PCB_COLOR: PcbPalette = { ...PCB_GRAPHITE };
+export function setPcbLook(look: 'graphite' | 'white'): void { Object.assign(PCB_COLOR, look === 'white' ? PCB_WHITE : PCB_GRAPHITE); }
 const PCB_BUMP: PcbPalette = {
   mask: '#808080',
   pour: '#7d7d7d',
@@ -291,10 +286,10 @@ export function drawModuleSubstrate(m: ModuleSpec, kind: PcbKind): HTMLCanvasEle
   const ctx = ctx2d(canvas);
   const color = kind === 'color';
   const mm = (v: number): number => v * ppm;
-  ctx.fillStyle = color ? '#10161a' : '#808080';
+  ctx.fillStyle = color ? PCB_COLOR.mask : '#808080';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  const gold = color ? '#c9a653' : '#b8b8b8';
+  const gold = color ? PCB_COLOR.goldHi : '#b8b8b8';
   const ant0 = m.w - m.antennaW; // antenna zone starts here (px / ppm from the left)
 
   // Castellated edge pads in the 0.5 mm margin around the shield.

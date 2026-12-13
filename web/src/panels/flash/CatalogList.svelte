@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Badge from '../../design/Badge.svelte';
+  import Seal from '../../design/Seal.svelte';
   import Button from '../../design/Button.svelte';
   import DataRow from '../../design/DataRow.svelte';
   import Progress from '../../design/Progress.svelte';
@@ -52,7 +52,7 @@
               <span class="meta mono tnum">{e.source.version} · {t('catalog.offset')} {formatOffset(e.source.offset)}{e.built ? ` · ${formatBytes(e.built.size)}` : ''}</span>
               {#if reasonOf(e)}<span class="why">{reasonOf(e)}</span>{/if}
             </span>
-            {#if fw.catalogId === e.source.id && image?.status === 'verified'}<Badge tone="ok">{t('catalog.verified')}</Badge>{/if}
+            {#if fw.catalogId === e.source.id && image?.status === 'verified'}<Seal size="sm" label={t('catalog.verified')} hash={image.sha256} />{/if}
           </label>
         </li>
       {/each}

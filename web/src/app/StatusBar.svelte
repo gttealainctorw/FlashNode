@@ -1,7 +1,7 @@
 <script lang="ts">
   import Button from '../design/Button.svelte';
   import Select from '../design/Select.svelte';
-  import StatusLed from '../design/StatusLed.svelte';
+  import SerialLink from '../design/SerialLink.svelte';
   import { connectBoard } from '../state/flash.svelte';
   import { i18n, t } from '../state/i18n.svelte';
   import { router } from '../state/router.svelte';
@@ -12,12 +12,13 @@
 
   const session = $derived(board.active);
   const info = $derived(board.info);
-  const ledState = $derived.by(() => {
+  const linkState = $derived.by(() => {
     const s = board.status;
     if (!s) return 'off' as const;
     if (s === 'error' || s === 'lost') return 'err' as const;
-    if (s === 'connecting' || board.busy?.owner === 'flash') return 'busy' as const;
-    return 'ok' as const;
+    if (s === 'connecting') return 'connecting' as const;
+    if (board.busy) return 'busy' as const;
+    return 'idle' as const;
   });
   const ledLabel = $derived.by(() => {
     const s = board.status;
@@ -49,8 +50,7 @@
 
   <div class="status" role="group" aria-label={t('bar.status')}>
     <span class="conn">
-      <StatusLed state={ledState} label={ledLabel} />
-      <span class="conn-text">{ledLabel}</span>
+      <SerialLink state={linkState} label={ledLabel} />
     </span>
     <dl class="readouts">
       <div class="ro"><dt class="label">PORT</dt><dd class="mono">{session?.portLabel ?? '-'}</dd></div>
@@ -113,7 +113,7 @@
     gap: var(--s-2);
     color: var(--text);
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 400;
     letter-spacing: -0.01em;
   }
   .logo {
@@ -129,7 +129,7 @@
     font-size: var(--fs-label);
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
-    font-weight: 500;
+    font-weight: 400;
   }
   .status {
     display: flex;
@@ -180,8 +180,10 @@
       padding: 0 var(--s-3);
     }
     .hide-sm,
-    .conn-text,
     .name {
+      display: none;
+    }
+    .conn :global(.txt) {
       display: none;
     }
     .readouts {

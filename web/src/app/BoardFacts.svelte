@@ -2,6 +2,7 @@
   import Badge from '../design/Badge.svelte';
   import Button from '../design/Button.svelte';
   import DataRow from '../design/DataRow.svelte';
+  import DotText from '../design/DotText.svelte';
   import { formatBytes } from '../lib/offsets';
   import Icon from '../design/Icon.svelte';
   import { t } from '../state/i18n.svelte';
@@ -63,7 +64,9 @@
       <dl class="grid">
         <DataRow label="CHIP" value={info?.description} />
         <DataRow label="MAC" value={info?.mac} />
-        <DataRow label="FLASH" value={info?.flashBytes ? formatBytes(info.flashBytes) : undefined} />
+        <DataRow label="FLASH" value={info?.flashBytes ? formatBytes(info.flashBytes) : undefined}>
+          {#if info?.flashBytes}<span class="big"><DotText text={formatBytes(info.flashBytes)} size={18} /></span>{:else}-{/if}
+        </DataRow>
         <DataRow label="PSRAM" value={info ? (info.psramMB ? `${info.psramMB} MiB` : t('board.none')) : undefined} />
         <DataRow label={t('board.revision')} value={info?.revision !== undefined ? `v${info.revision}` : undefined} />
         <DataRow label={t('board.crystal')} value={info?.crystalMHz ? `${info.crystalMHz} MHz` : undefined} />
@@ -167,6 +170,10 @@
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: var(--s-3) var(--s-4);
     margin: 0;
+  }
+  .big {
+    display: block;
+    padding-top: 3px;
   }
   .chips {
     display: flex;

@@ -154,12 +154,12 @@
   }
   .time strong {
     color: var(--text);
-    font-weight: 500;
+    font-weight: 400;
   }
   .stuck-note {
     margin-left: var(--s-2);
     color: var(--warn);
-    font-weight: 500;
+    font-weight: 400;
   }
   .err {
     color: var(--err);

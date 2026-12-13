@@ -79,7 +79,7 @@
     background: transparent;
     color: var(--text-2);
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 400;
   }
   .item.on {
     border-top-color: var(--accent);

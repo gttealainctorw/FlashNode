@@ -1,7 +1,7 @@
 // The WebGL engine behind createBoardStage(). Loaded lazily (dynamic import) so that three.js never
 // weighs on the first paint. Everything stateful about rendering lives here; pure logic is elsewhere.
 import {
-  ACESFilmicToneMapping,
+  AgXToneMapping,
   Color,
   Matrix4,
   Scene,
@@ -32,8 +32,8 @@ export interface EngineApi {
 }
 
 const FALLBACK = {
-  dark: { accent: '#FFB020', ok: '#3DDC97', err: '#FF5A4F', info: '#5AB0FF' },
-  light: { accent: '#F26A1B', ok: '#3DDC97', err: '#FF5A4F', info: '#5AB0FF' },
+  dark: { accent: '#FF6A2A', ok: '#DCBB72', err: '#FF7B72', info: '#9CC4EC' },
+  light: { accent: '#E24600', ok: '#A07C2C', err: '#B8231A', info: '#18579B' },
 } as const;
 
 const SPIN_SPEED = 0.26; // rad/s
@@ -46,10 +46,9 @@ async function ensureFonts(): Promise<void> {
   const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
   if (!fonts?.load) return;
   const loads = Promise.all([
-    fonts.load('700 40px "IBM Plex Mono"'),
-    fonts.load('500 40px "IBM Plex Mono"'),
-    fonts.load('600 40px "IBM Plex Mono"'),
-    fonts.load('600 40px "IBM Plex Sans"'),
+    fonts.load('700 40px "Geist Mono"'),
+    fonts.load('400 40px "Geist Mono"'),
+    fonts.load('700 40px "Instrument Sans"'),
   ]).catch(() => undefined);
   await Promise.race([loads, new Promise((r) => setTimeout(r, 900))]);
 }
@@ -67,7 +66,7 @@ export async function createEngine(
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = SRGBColorSpace;
-  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMapping = AgXToneMapping;
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
   const scene = new Scene();
@@ -106,6 +105,11 @@ export async function createEngine(
   const themeE = new Eased(initial.theme === 'light' ? 1 : 0);
   const popE = new Eased(1);
   const labelE = new Eased(0);
+  // Exploded view: the first time a board shape is detected its layers lift apart for a moment, then settle.
+  const explodeE = new Eased(0);
+  const revealed = new Set<string>();
+  let revealHold = 0;
+  let firstBoard = true;
   const settle = { yaw: BASE_YAW, progress: state.progress, speed: targets.flowSpeed, dir: targets.flowDir as number, userLevel: 0 };
   let yaw = BASE_YAW;
   let flowPhaseHold = 0;
@@ -141,9 +145,21 @@ export async function createEngine(
     else e.set(target, ms, fn);
   };
 
+  const exitE = new Eased(0);
+  let exiting = false;
   function ensureBoard(): void {
     const key = state.formFactor;
     if (board && boardKey === key) return;
+    if (board && !reduced && !exiting) {
+      // Let the current board sink away first; update() swaps it when the exit finishes.
+      exiting = true;
+      exitE.snap(0);
+      exitE.set(1, 420, easeInCubic);
+      return;
+    }
+    if (exiting && exitE.value < 1) return;
+    exiting = false;
+    exitE.snap(0);
     const fresh = buildBoard(key, ctx);
     if (board) {
       scene.remove(board.root);
@@ -154,8 +170,10 @@ export async function createEngine(
     scene.add(board.root);
     rig.dims = { halfL: board.halfL, halfW: board.halfW, height: board.height };
     lastLabelKey = '';
-    popE.snap(reduced ? 1 : 0.9);
-    ease(popE, 1, 520, easeOutCubic);
+    popE.snap(reduced ? 1 : 0);
+    ease(popE, 1, firstBoard ? 1100 : 900, easeOutCubic);
+    firstBoard = false;
+    board.setExplode(explodeE.value);
     snapNext = snapNext || false;
     syncBoardState();
   }
@@ -241,7 +259,16 @@ export async function createEngine(
     if (!board) return false;
     t += dt;
     let busy = false;
-    for (const e of [cableE, spinE, flowE, ringE, sweepE, powerE, themeE, popE, labelE]) busy = e.update(dt) || busy;
+    for (const e of [cableE, spinE, flowE, ringE, sweepE, powerE, themeE, popE, labelE, explodeE, exitE]) busy = e.update(dt) || busy;
+    if (exiting) {
+      busy = true;
+      if (exitE.value >= 1) ensureBoard();
+    }
+    if (revealHold > 0) {
+      busy = true;
+      revealHold -= dt;
+      if (revealHold <= 0) ease(explodeE, 0, 1000, easeInOutCubic);
+    }
 
     // Turntable / pose.
     const spinW = spinE.value;
@@ -253,8 +280,15 @@ export async function createEngine(
     } else {
       yaw = BASE_YAW;
     }
-    board.root.rotation.y = yaw;
-    board.root.scale.setScalar(popE.value);
+    // Entrance: rises from below the floor, turning a little, and settles.
+    const pv = popE.value;
+    board.root.rotation.y = yaw + (1 - pv) * 0.9;
+    const xv = exiting ? exitE.value : 0;
+    board.root.position.y = -14 * (1 - pv) * (1 - pv) - 18 * xv;
+    board.root.rotation.y -= xv * 0.5;
+    board.root.scale.setScalar((0.86 + 0.14 * pv) * (1 - 0.14 * xv));
+    board.setExplode(explodeE.value);
+    rig.dims = { halfL: board.halfL, halfW: board.halfW, height: board.height + 16 * explodeE.value };
 
     // Theme.
     studio.setThemeMix(themeE.value);
@@ -422,8 +456,13 @@ export async function createEngine(
     apply(next, diff) {
       state = next;
       if (diff.formFactor) ensureBoard();
-      if (diff.chip || diff.memory) syncBoardState();
+      if ((diff.chip || diff.memory) && !exiting) syncBoardState();
       if (diff.phase) applyTargets(true);
+      if (diff.phase && state.phase === 'detected' && !reduced && !revealed.has(state.formFactor)) {
+        revealed.add(state.formFactor);
+        ease(explodeE, 1, 1100, easeInOutCubic);
+        revealHold = 2.4;
+      }
       invalidate();
     },
     setCallouts(c) {
@@ -496,4 +535,3 @@ export async function createEngine(
     },
   };
 }
-

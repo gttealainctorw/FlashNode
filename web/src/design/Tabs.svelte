@@ -70,7 +70,7 @@
     background: transparent;
     color: var(--text-2);
     font-size: var(--fs-sm);
-    font-weight: 500;
+    font-weight: 400;
     white-space: nowrap;
     transition: color var(--dur) var(--ease);
   }

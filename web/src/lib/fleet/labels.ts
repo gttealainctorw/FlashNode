@@ -108,8 +108,8 @@ export const MAX_LABELS = 1000;
 /** Smallest module a 300 dpi printer reproduces reliably (about 4 dots). */
 export const MIN_MODULE_MM = 0.34;
 const MIN_FONT = 2.0;
-const MONO = "'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace";
-const SANS = "'IBM Plex Sans', system-ui, 'Segoe UI', Arial, sans-serif";
+const MONO = "'Geist Mono', ui-monospace, Menlo, Consolas, monospace";
+const SANS = "'Instrument Sans', system-ui, 'Segoe UI', Arial, sans-serif";
 
 /** `YYYY-MM-DD` in local time. */
 export function labelDate(ms: number): string {
