@@ -53,6 +53,11 @@ function serviceWorkerPlugin(): Plugin {
         throw new Error('sw.js placeholders were not replaced');
       }
       writeFileSync(swPath, source);
+      // The page carries the same build id, so it can tell its own service worker from a newer deploy's.
+      const htmlPath = join(outDir, 'index.html');
+      const html = readFileSync(htmlPath, 'utf8');
+      if (!html.includes('</head>')) throw new Error('index.html has no </head>');
+      writeFileSync(htmlPath, html.replace('</head>', `  <meta name="flashnode-build" content="${version}">\n  </head>`));
     },
   };
 }

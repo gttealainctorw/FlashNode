@@ -19,8 +19,9 @@ function boot({ network } = {}) {
     };
   };
   const fetched = [];
+  const skipped = [];
   const context = {
-    self: { location: { origin: 'https://app.test' }, addEventListener: (t, fn) => (listeners[t] = fn), clients: { claim: async () => {} } },
+    self: { location: { origin: 'https://app.test' }, addEventListener: (t, fn) => (listeners[t] = fn), clients: { claim: async () => {} }, skipWaiting: () => { skipped.push(true); return Promise.resolve(); } },
     caches: { open, keys: async () => [...stores.keys()], delete: async (k) => stores.delete(k) },
     fetch: async (req) => { fetched.push(req.url); if (!network) throw new TypeError('offline'); return network(req); },
     URL, Response,
@@ -32,7 +33,7 @@ function boot({ network } = {}) {
     listeners.fetch({ request, respondWith: (p) => (promise = p) });
     return promise ? await promise : undefined;
   };
-  return { listeners, stores, fetched, dispatch, context };
+  return { listeners, stores, fetched, skipped, dispatch, context };
 }
 
 const req = (url, init = {}) => ({ url, method: 'GET', mode: 'cors', ...init });
@@ -95,5 +96,25 @@ describe('service worker', () => {
     const sw = boot({ network: () => basic('catalog v' + ++n) });
     expect(await (await sw.dispatch(req('https://app.test/firmware/catalog.json'))).text()).toBe('catalog v1');
     expect(await (await sw.dispatch(req('https://app.test/firmware/catalog.json'))).text()).toBe('catalog v2');
+  });
+
+  it('waits after install and activates only when a page asks with skip-waiting', async () => {
+    const sw = boot();
+    expect(sw.skipped).toHaveLength(0); // install never skips waiting by itself
+    sw.listeners.message({ data: { type: 'something-else' } });
+    sw.listeners.message({ data: null });
+    sw.listeners.message({ data: 'skip-waiting' });
+    expect(sw.skipped).toHaveLength(0);
+    sw.listeners.message({ data: { type: 'skip-waiting' } });
+    expect(sw.skipped).toHaveLength(1);
+  });
+
+  it('tells a page which build it is, over the port the page sent', () => {
+    const sw = boot();
+    const answers = [];
+    sw.listeners.message({ data: { type: 'build' }, ports: [{ postMessage: (m) => answers.push(m) }] });
+    sw.listeners.message({ data: { type: 'build' }, ports: [] }); // no port: nothing to answer, no crash
+    expect(answers).toEqual([{ build: 'flashnode-test' }]);
+    expect(sw.skipped).toHaveLength(0);
   });
 });

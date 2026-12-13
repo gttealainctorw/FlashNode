@@ -1,6 +1,6 @@
 {
   "name": "flashnode-web",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "private": true,
   "type": "module",
   "description": "FlashNode Web: flash ESP32 boards from the browser (Web Serial + esptool-js)",

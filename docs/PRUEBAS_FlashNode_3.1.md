@@ -125,3 +125,51 @@ regresó al tema oscuro y al tamaño de escritorio.
   navegadores sin ellas `styleMod.ts` usa el método original, que la CSP bloquearía (se espera un editor sin estilos
   pero usable; no se comprobó).
 - **Placa real:** el guardado desde *Archivos* se probó con la placa simulada del modo demo, no con una placa por USB.
+
+## 6. Versión 3.1.1: aviso de versión nueva y novedades
+
+Objetivo: que quien tenga FlashNode abierto (pestaña o app instalada) se entere de una versión nueva, y que quien
+viene de la 3.0 vea una vez las novedades de la 3.1.
+
+### Pruebas automáticas (34 nuevas; total 1458 en 77 archivos, chequeo de tipos sin errores, build correcto)
+
+- `src/lib/pwa/pwa.test.ts`:
+  - **Watcher del service worker:** busca un build nuevo al abrir la página, cada hora y al volver a la pestaña (como
+    mucho cada 10 minutos). El build de la propia página se activa en silencio, sin aviso ni recarga. Un build
+    distinto se anuncia una sola vez, y también se anuncia si ya estaba en espera al abrir.
+  - Si la versión es desconocida (no hay meta en la página o el worker no responde) se anuncia.
+  - La primera instalación de una visita nueva no cuenta como actualización.
+  - `apply()` activa el build en espera y recarga una sola vez: con `controllerchange`, o con el tiempo límite si
+    ese evento nunca llega. Un `controllerchange` que el usuario no pidió nunca recarga.
+  - Un chequeo que falla no rompe nada; `stop()` quita todos los listeners.
+  - La versión de la página solo se acepta bien formada, y se pregunta al worker por un `MessageChannel`, con tiempo
+    límite.
+  - **Novedades:** lectura y comparación de versiones; casos de primera visita, viene de 3.0 sin registro, viene de
+    3.0.0 con registro, ya vista, parche de la misma versión, vuelta atrás y registro corrupto. Usuario que vuelve
+    reconocido por sus preferencias. Todos los textos existen en español e inglés.
+- `src/state/update.test.ts`: primera visita (guarda la versión y no muestra nada); usuario de 3.0 (ve las novedades
+  hasta cerrarlas); preferencias guardadas; almacenamiento bloqueado; no recarga con una placa ocupada; "Más tarde";
+  sin service worker no hace nada.
+- `scripts/sw.test.mjs`: el worker espera tras instalarse y solo se activa con `skip-waiting`; responde su versión por
+  el puerto que manda la página.
+
+### Pruebas en el navegador (`vite preview`, CSP de producción)
+
+| # | Prueba | Resultado |
+|---|---|---|
+| 1 | Abrir la página con un service worker de un build anterior activo (lo que pasa tras cada publicación) | El build de la página se instala y se activa en silencio; no sale el aviso; la caché pasa al build nuevo. |
+| 2 | Publicación simulada con la app abierta (se cambió el `sw.js` servido) y vuelta a la pestaña | Aparece "Hay una versión nueva de FlashNode lista" con Más tarde / Recargar. |
+| 3 | Escribir en el editor y pulsar Recargar de inmediato | Recarga con el build nuevo, borra la caché vieja, quita el aviso y el texto recién escrito sigue en el borrador. |
+| 4 | Tarjeta de novedades → "Probar el editor" | Va a Proyecto con la opción Editor elegida y el editor cargado; la tarjeta se cierra y guarda la versión vista. |
+| 5 | Recargar después de cerrar la tarjeta | La tarjeta no vuelve. |
+| 6 | Primera visita (sin service worker ni preferencias) | No sale ni el aviso ni la tarjeta; guarda la versión. |
+| 7 | Paso real de 3.1.0 a 3.1.1 | Activación silenciosa; tarjeta con viñetas; 0 violaciones de CSP, 0 `<style>`, consola sin errores. |
+| 8 | Móvil 375 px | Tarjeta legible, botones a lo ancho, sin desborde horizontal. |
+
+**Falla encontrada y corregida:** la primera versión daba por hecho que el navegador busca el service worker nuevo al
+abrir la página. El navegador de pruebas no lo hace, así que la instalación llegaba con el primer chequeo propio y se
+anunciaba una "versión nueva" que el usuario ya estaba viendo. Ahora cada build escribe su versión en la página y el
+worker responde la suya; solo se avisa si son distintas.
+
+**No verificado:** el bloqueo de Recargar con una placa ocupada solo se probó con pruebas automáticas, no con una
+grabación real.

@@ -1,3 +1,25 @@
+# FlashNode 3.1.1
+
+Web only. People with FlashNode open, in a tab or installed as an app, now hear
+about updates.
+
+* **New version banner**: when a new build is published while FlashNode is
+  open, a banner offers *Recargar* / *Más tarde*. Reloading is refused while a
+  board is busy (flashing, uploading, testing), and the editor draft is saved
+  before the page goes away. The app checks for a new build right after
+  opening, every hour, and when the tab comes back to the foreground.
+* **No false alarms**: each build writes its id into the page
+  (`<meta name="flashnode-build">`) and its service worker reports the same id.
+  The build that belongs to the page just opened is activated quietly, which
+  also keeps its files cached for offline use; only a different build is
+  announced.
+* **What's new card**: shown once to returning users after an update (people
+  coming from 3.0 are recognised by their service worker or saved preferences),
+  with a *Probar el editor* button. First visits see nothing.
+
+Tests: 1458 web (34 new), checked in the browser with a simulated deploy; test
+log in `docs/PRUEBAS_FlashNode_3.1.md`, section 6.
+
 # FlashNode 3.1.0
 
 The code box in *Proyecto* becomes a code editor in the style of VS Code. Web

@@ -81,6 +81,13 @@ export function saveDraft(): boolean {
   }
 }
 
+// Reloading (the update banner's "Reload" too) or closing the tab inside the save delay must not lose the last edits.
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => {
+    if (timer !== undefined) saveDraft();
+  });
+}
+
 /** Moves the draft between this browser (kept) and this tab only (deleted when the tab closes). */
 export function setRemember(on: boolean): void {
   editor.remember = on;

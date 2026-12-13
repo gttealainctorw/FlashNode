@@ -20,6 +20,7 @@
   import Landing from './Landing.svelte';
   import PanelHost from './PanelHost.svelte';
   import StatusBar from './StatusBar.svelte';
+  import UpdateBanner from './UpdateBanner.svelte';
   import { stageView } from './stageState.svelte';
 
   const tabs = $derived(PANELS.map((p) => ({ id: p.id, label: t(p.labelKey), icon: p.icon })));
@@ -119,6 +120,7 @@
           <Tabs {tabs} active={router.id ?? ''} label={t('app.tasks')} onselect={(id) => router.go(id as never)} />
         </div>
       {/if}
+      <UpdateBanner />
       <div id="tabpanel" class="panel" role="tabpanel" aria-label={panelLabel} aria-labelledby={!media.narrow && router.id ? `tab-${router.id}` : undefined}>
         {#if showLanding}
           <Landing />

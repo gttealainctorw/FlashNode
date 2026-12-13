@@ -337,6 +337,17 @@ export const en = {
   'facts.collapse': 'Hide board details',
   'tab.more': 'More',
   'tab.more.title': 'More tasks',
+  'update.region': 'App update',
+  'update.available': 'A new version of FlashNode is ready.',
+  'update.reload': 'Reload',
+  'update.later': 'Later',
+  'update.busy': 'Reload once the board is free (a task is running).',
+  'whatsnew.title': 'New in FlashNode {version}',
+  'whatsnew.3_1.editor': 'Project → Editor: a code editor in the style of VS Code, with explorer, tabs, syntax colours, autocompletion and the usual shortcuts.',
+  'whatsnew.3_1.problems': 'Python mistakes, such as a bracket that is never closed, are marked as you type.',
+  'whatsnew.3_1.open': 'Open a GitHub, ZIP or folder project in the editor to retouch it; the Files tab uses the same editor.',
+  'whatsnew.try': 'Try the editor',
+  'whatsnew.close': 'Got it',
 } as const;
 
 export const es: Record<keyof typeof en, string> = {
@@ -676,4 +687,15 @@ export const es: Record<keyof typeof en, string> = {
   'facts.collapse': 'Ocultar detalles de la placa',
   'tab.more': 'Más',
   'tab.more.title': 'Más tareas',
+  'update.region': 'Actualización de la app',
+  'update.available': 'Hay una versión nueva de FlashNode lista.',
+  'update.reload': 'Recargar',
+  'update.later': 'Más tarde',
+  'update.busy': 'Recarga cuando la placa quede libre (hay una tarea en curso).',
+  'whatsnew.title': 'Novedades de FlashNode {version}',
+  'whatsnew.3_1.editor': 'Proyecto → Editor: un editor de código al estilo de VS Code, con explorador, pestañas, colores, autocompletado y los atajos de siempre.',
+  'whatsnew.3_1.problems': 'Los errores de Python, como un paréntesis que nunca se cierra, se marcan mientras escribes.',
+  'whatsnew.3_1.open': 'Abre en el editor un proyecto de GitHub, ZIP o carpeta para retocarlo; la pestaña Archivos usa el mismo editor.',
+  'whatsnew.try': 'Probar el editor',
+  'whatsnew.close': 'Entendido',
 };

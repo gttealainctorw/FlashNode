@@ -23,6 +23,15 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// A new build waits until the page asks for it ("Reload" in the update banner), so a running flash or an open
+// editor is never swapped out under the user. Only pages of this origin can post to the worker.
+// The page also asks which build this worker is (its cache name), to tell its own build from a newer one.
+self.addEventListener('message', (event) => {
+  const type = event.data && event.data.type;
+  if (type === 'skip-waiting') self.skipWaiting();
+  else if (type === 'build' && event.ports && event.ports[0]) event.ports[0].postMessage({ build: CACHE });
+});
+
 function cacheable(response) {
   return response && response.status === 200 && response.type === 'basic';
 }
