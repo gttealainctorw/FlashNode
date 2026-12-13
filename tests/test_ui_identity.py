@@ -1,4 +1,4 @@
-"""FlashNode 3.0 visual identity: palette tokens, bundled fonts and their fallback, the isometric
+"""FlashNode 3.2 visual identity (shared with FlashNode Web): palette tokens, bundled fonts and their fallback, the isometric
 board illustration, icons and the pieces that drive them."""
 
 import tempfile
@@ -13,7 +13,7 @@ from tests.helpers import qapp
 
 from app.detect_chip import DetectionResult
 from app.ui import board_art, fonts, icons, theme
-from app.ui.components import StatusDot, TechLabel
+from app.ui.components import Badge, DotMatrixLabel, Seal, SerialLink, StatusDot, TechLabel
 from app.ui.main_window import MainWindow
 
 
@@ -26,25 +26,24 @@ class IdentityTestCase(unittest.TestCase):
 
 
 class PaletteSpecTest(IdentityTestCase):
-    """The tokens of section 2.3 of the 3.0 spec, exactly."""
+    """The "máscara" tokens, the same values as web/src/design/tokens.css."""
 
-    def test_dark_graphite(self):
+    def test_dark_mascara(self):
         p = theme.DARK_PALETTE
-        self.assertEqual(p["BG"], "#0B0D10")
-        self.assertEqual(p["SURFACE"], "#12161B")
-        self.assertEqual(p["SURFACE_HOVER"], "#171C22")
-        self.assertEqual(p["BORDER"], "#262D36")
-        self.assertEqual(p["TEXT"], "#E8ECEF")
-        self.assertEqual(p["TEXT_SECONDARY"], "#9AA4AE")
-        self.assertEqual(p["ACCENT"], "#FFB020")
-        self.assertEqual((p["SUCCESS"], p["ERROR"], p["INFO"]), ("#3DDC97", "#FF5A4F", "#5AB0FF"))
+        self.assertEqual(p["BG"], "#1D2227")
+        self.assertEqual(p["SURFACE"], "#272D34")
+        self.assertEqual(p["SURFACE_HOVER"], "#313841")
+        self.assertEqual(p["BORDER"], "#3F4750")
+        self.assertEqual(p["TEXT"], "#F3F5F6")
+        self.assertEqual(p["ACCENT"], "#FF6A2A")
+        self.assertEqual((p["SUCCESS"], p["INFO"]), ("#DCBB72", "#9CC4EC"))
 
     def test_light_datasheet(self):
         p = theme.LIGHT_PALETTE
-        self.assertEqual((p["BG"], p["TEXT"], p["ACCENT"]), ("#F4F1EA", "#14171A", "#D9480F"))
+        self.assertEqual((p["BG"], p["TEXT"], p["ACCENT"]), ("#E8E7E3", "#141414", "#E24600"))
 
     def test_shape_tokens(self):
-        self.assertTrue(4 <= theme.Radius.SM <= theme.Radius.MD <= 6)
+        self.assertTrue(3 <= theme.Radius.SM <= theme.Radius.MD <= 4)
         for value in (theme.Spacing.XS, theme.Spacing.SM, theme.Spacing.MD, theme.Spacing.LG):
             self.assertEqual(value % 4, 0, "4 px grid")
 
@@ -57,6 +56,16 @@ class PaletteSpecTest(IdentityTestCase):
                 h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
                 if s > 0.25 and v > 0.2:
                     self.assertFalse(0.71 <= h <= 0.83, f"{mode}.{name} {value} is purple")
+
+    def test_no_traffic_light_green(self):
+        """"Correct" is gold, never green: no saturated token may sit in the 90-170 degree hue band."""
+        import colorsys
+        for mode, palette in theme.PALETTES.items():
+            for name, value in palette.items():
+                r, g, b, _ = theme._parse_color(value)
+                h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+                if s > 0.25 and v > 0.2:
+                    self.assertFalse(0.25 <= h <= 0.47, f"{mode}.{name} {value} is green")
 
 
 class TokenContrastTest(IdentityTestCase):
@@ -107,7 +116,7 @@ class FontLoadingTest(IdentityTestCase):
         folder = fonts.fonts_dir()
         for name in fonts.FONT_FILES:
             self.assertTrue((folder / name).is_file(), name)
-        for license_name in ("OFL-IBM-Plex-Sans.txt", "OFL-IBM-Plex-Mono.txt"):
+        for license_name in fonts.LICENSE_FILES:
             text = (folder / license_name).read_text(encoding="utf-8")
             self.assertIn("SIL OPEN FONT LICENSE", text)
 
@@ -115,8 +124,8 @@ class FontLoadingTest(IdentityTestCase):
         loaded = fonts.load_fonts()
         self.assertEqual(loaded, {fonts.SANS_FAMILY: True, fonts.MONO_FAMILY: True})
         families = QFontDatabase.families()
-        self.assertIn("IBM Plex Sans", families)
-        self.assertIn("IBM Plex Mono", families)
+        self.assertIn("Instrument Sans", families)
+        self.assertIn("Geist Mono", families)
 
     def test_missing_folder_falls_back_without_raising(self):
         with tempfile.TemporaryDirectory() as empty:
@@ -126,24 +135,24 @@ class FontLoadingTest(IdentityTestCase):
     def test_corrupt_font_file_is_ignored(self):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / fonts.FONT_FILES[0]).write_bytes(b"this is not a font")
-            (Path(folder) / fonts.FONT_FILES[4]).write_bytes(b"")
+            (Path(folder) / fonts.FONT_FILES[2]).write_bytes(b"")
             result = fonts.load_fonts(folder)
         self.assertEqual(result, {fonts.SANS_FAMILY: False, fonts.MONO_FAMILY: False})
 
     def test_font_helpers_keep_system_fallbacks(self):
-        """If Plex is unavailable the QFont still lists system faces after it."""
+        """If the bundled faces are unavailable the QFont still lists system faces after them."""
         sans = theme.font().families()
         mono = theme.mono_font().families()
-        self.assertEqual(sans[0], "IBM Plex Sans")
-        self.assertEqual(mono[0], "IBM Plex Mono")
+        self.assertEqual(sans[0], "Instrument Sans")
+        self.assertEqual(mono[0], "Geist Mono")
         self.assertIn("Segoe UI", sans)
         self.assertTrue({"Cascadia Mono", "Consolas"} <= set(mono))
         self.assertEqual(theme.Typography.FAMILIES[0], fonts.SANS_FAMILY)
 
-    def test_stylesheet_names_plex_mono_for_data(self):
+    def test_stylesheet_names_geist_mono_for_data(self):
         theme.apply_theme(qapp(), "dark")
         sheet = qapp().styleSheet()
-        self.assertIn('"IBM Plex Mono"', sheet)
+        self.assertIn('"Geist Mono"', sheet)
         self.assertIn("Consolas", sheet)
 
 
@@ -186,9 +195,9 @@ class BoardSvgTest(IdentityTestCase):
         self.assertEqual(board_art.board_svg("ESP32", "bogus", "dark"), board_art.board_svg("ESP32", "idle", "dark"))
         svgs = {state: board_art.board_svg("ESP32", state, "dark") for state in board_art.STATES}
         self.assertEqual(len(set(svgs.values())), len(board_art.STATES))
-        self.assertIn("#FFB020", svgs["flashing"])       # amber LED and pulses
-        self.assertIn("#3DDC97", svgs["done"])           # green LED
-        self.assertIn("#FF5A4F", svgs["error"])          # red LED
+        self.assertIn("#FF6A2A", svgs["flashing"])       # orange LED and pulses
+        self.assertIn("#DCBB72", svgs["done"])           # gold LED
+        self.assertIn("#FF7B72", svgs["error"])          # coral LED
 
     def test_bench_follows_the_theme_not_the_board(self):
         dark = board_art.board_svg("ESP32", "idle", "dark")
@@ -303,6 +312,46 @@ class SmallPiecesTest(IdentityTestCase):
             self.assertFalse(dot.grab().isNull(), tone)
         dot.set_tone("error")
         self.assertEqual(dot.property("tone"), "error")
+
+    def test_serial_link_paints_every_state(self):
+        link = SerialLink()
+        self.addCleanup(link.deleteLater)
+        for state in ("off", "idle", "connecting", "busy", "err"):
+            link.set_state(state)
+            self.assertEqual(link.state, state)
+            self.assertFalse(link.grab().isNull(), state)
+        link.set_state("bogus")
+        self.assertEqual(link.state, "off")
+
+    def test_top_bar_link_follows_devices_and_job(self):
+        from app.ui.top_bar import TopBar
+        top = TopBar()
+        self.addCleanup(top.deleteLater)
+        self.assertEqual(top.link.state, "off")
+        top.set_connected_count(1)
+        self.assertEqual(top.link.state, "idle")
+        top.set_board("esp32s3", "flashing")
+        self.assertEqual(top.link.state, "busy")
+        top.set_board("esp32s3", "error")
+        self.assertEqual(top.link.state, "err")
+        top.set_connected_count(0)
+        self.assertEqual(top.link.state, "off")
+
+    def test_seal_is_a_badge_that_keeps_its_text(self):
+        seal = Seal("SHA-256 pinned")
+        self.addCleanup(seal.deleteLater)
+        self.assertIsInstance(seal, Badge)
+        self.assertEqual((seal.text(), seal.property("tone")), ("SHA-256 pinned", "success"))
+        self.assertFalse(seal.grab().isNull())
+
+    def test_dot_matrix_label_keeps_text_and_sizes_to_it(self):
+        label = DotMatrixLabel("ESP32-C3", height=14)
+        self.addCleanup(label.deleteLater)
+        self.assertEqual(label.text(), "ESP32-C3")
+        self.assertEqual(label.accessibleName(), "ESP32-C3")
+        self.assertEqual(label.sizeHint().height(), 15)
+        self.assertGreater(label.sizeHint().width(), DotMatrixLabel("C3", height=14).sizeHint().width())
+        self.assertFalse(label.grab().isNull())
 
 
 if __name__ == "__main__":

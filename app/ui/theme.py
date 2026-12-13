@@ -16,9 +16,10 @@ from PySide6.QtWidgets import QApplication
 class Colors:
     """Color tokens of the *active* theme.
 
-    FlashNode 3.0 identity: dark "graphite" (default) with a single "phosphor
-    amber" accent, and a light "technical datasheet" theme (paper, ink and a
-    burnt-orange accent).
+    FlashNode 3.2 identity, shared with FlashNode Web: dark "máscara" (the
+    solder mask of a PCB, default) and a light "technical datasheet" theme.
+    Three signal colors with one job each: orange to act, gold (ENIG pads) for
+    correct/verified, coral for errors. No traffic-light green.
 
     The attributes are class-level so every module can keep reading
     ``Colors.TEXT`` at paint/build time; :func:`set_mode` rewrites them from
@@ -27,58 +28,58 @@ class Colors:
     """
 
     # Backgrounds (deepest -> highest)
-    WELL = "#080A0D"            # console / deep wells
-    BG = "#0B0D10"              # application background
-    BG_ELEVATED = "#0F1317"     # top bar, status bar
-    SURFACE = "#12161B"         # cards, rows, inputs
-    SURFACE_HOVER = "#171C22"
-    SURFACE_ACTIVE = "#1E252D"
+    WELL = "#15191D"            # console / deep wells
+    BG = "#1D2227"              # application background
+    BG_ELEVATED = "#232930"     # top bar, status bar
+    SURFACE = "#272D34"         # cards, rows, inputs
+    SURFACE_HOVER = "#313841"
+    SURFACE_ACTIVE = "#3A424C"
 
     # Borders (hairlines)
-    BORDER = "#262D36"
-    BORDER_STRONG = "#36404C"
+    BORDER = "#3F4750"
+    BORDER_STRONG = "#56606B"
+    SILK = "#8A949E"            # silkscreen outlines and designators
 
     # Text
-    TEXT = "#E8ECEF"
-    TEXT_SECONDARY = "#9AA4AE"
-    TEXT_MUTED = "#838D98"
-    TEXT_DISABLED = "#4B535D"
-    TEXT_ON_PRIMARY = "#1A1203"
+    TEXT = "#F3F5F6"
+    TEXT_SECONDARY = "#C1C9D0"
+    TEXT_MUTED = "#AAB3BC"
+    TEXT_DISABLED = "#66707A"
+    TEXT_ON_PRIMARY = "#1B0B02"
 
     # Accent. ACCENT is the exact brand color (logo, LEDs, focus ring, rails);
     # PRIMARY is the accent as *text/icon/border* color; PRIMARY_SOLID* are fills
-    # that carry TEXT_ON_PRIMARY (buttons, checked boxes). In the light theme the
-    # exact #D9480F misses 4.5:1 with white text, so the fills use a darker step.
-    ACCENT = "#FFB020"
+    # that carry TEXT_ON_PRIMARY (buttons, checked boxes).
+    ACCENT = "#FF6A2A"
     BRAND = ACCENT
-    PRIMARY = "#FFB020"
-    PRIMARY_HOVER = "#FFC247"
-    PRIMARY_ACTIVE = "#E59A00"
-    PRIMARY_SOLID = "#FFB020"
-    PRIMARY_SOLID_HOVER = "#FFC247"
-    PRIMARY_SOLID_ACTIVE = "#E59A00"
-    PRIMARY_SOFT = "rgba(255, 176, 32, 0.12)"
-    PRIMARY_BORDER = "rgba(255, 176, 32, 0.50)"
+    PRIMARY = "#FF9466"
+    PRIMARY_HOVER = "#FFAA85"
+    PRIMARY_ACTIVE = "#FF8D5C"
+    PRIMARY_SOLID = "#FF6A2A"
+    PRIMARY_SOLID_HOVER = "#FF8D5C"
+    PRIMARY_SOLID_ACTIVE = "#F05A1A"
+    PRIMARY_SOFT = "rgba(255, 106, 42, 0.10)"
+    PRIMARY_BORDER = "rgba(255, 106, 42, 0.55)"
 
-    # Semantic
-    SUCCESS = "#3DDC97"
-    SUCCESS_SOFT = "rgba(61, 220, 151, 0.12)"
-    SUCCESS_BORDER = "rgba(61, 220, 151, 0.50)"
-    WARNING = "#FFB020"
-    WARNING_SOFT = "rgba(255, 176, 32, 0.12)"
-    WARNING_BORDER = "rgba(255, 176, 32, 0.50)"
-    ERROR = "#FF5A4F"
-    ERROR_SOFT = "rgba(255, 90, 79, 0.13)"
-    ERROR_BORDER = "rgba(255, 90, 79, 0.55)"
-    INFO = "#5AB0FF"
-    INFO_SOFT = "rgba(90, 176, 255, 0.12)"
-    INFO_BORDER = "rgba(90, 176, 255, 0.50)"
-    NEUTRAL_SOFT = "rgba(154, 164, 174, 0.12)"
+    # Semantic: gold for "correct", not green
+    SUCCESS = "#DCBB72"
+    SUCCESS_SOFT = "rgba(220, 187, 114, 0.10)"
+    SUCCESS_BORDER = "rgba(220, 187, 114, 0.55)"
+    WARNING = "#F5A65B"
+    WARNING_SOFT = "rgba(245, 166, 91, 0.10)"
+    WARNING_BORDER = "rgba(245, 166, 91, 0.50)"
+    ERROR = "#FF8A82"
+    ERROR_SOFT = "rgba(255, 123, 114, 0.10)"
+    ERROR_BORDER = "rgba(255, 123, 114, 0.60)"
+    INFO = "#9CC4EC"
+    INFO_SOFT = "rgba(156, 196, 236, 0.10)"
+    INFO_BORDER = "rgba(156, 196, 236, 0.50)"
+    NEUTRAL_SOFT = "rgba(170, 179, 188, 0.10)"
 
     # Physical board illustration (identical idea in both themes: a dark PCB on the bench)
-    BENCH_TOP = "#12161B"
-    BENCH_SIDE = "#0C0F12"
-    BENCH_EDGE = "#262D36"
+    BENCH_TOP = "#171B1F"
+    BENCH_SIDE = "#101316"
+    BENCH_EDGE = "#3F4750"
 
 
 def _snapshot() -> dict[str, str]:
@@ -88,45 +89,46 @@ def _snapshot() -> dict[str, str]:
 DARK_PALETTE = _snapshot()
 
 LIGHT_PALETTE = {
-    "WELL": "#ECE8DD",
-    "BG": "#F4F1EA",
-    "BG_ELEVATED": "#FAF8F3",
-    "SURFACE": "#FBFAF6",
-    "SURFACE_HOVER": "#F0EDE4",
-    "SURFACE_ACTIVE": "#E6E2D6",
-    "BORDER": "#D9D4C6",
-    "BORDER_STRONG": "#BAB4A3",
-    "TEXT": "#14171A",
-    "TEXT_SECONDARY": "#454C54",
-    "TEXT_MUTED": "#5A6169",
-    "TEXT_DISABLED": "#A39E90",
-    "TEXT_ON_PRIMARY": "#FFFFFF",
-    "ACCENT": "#D9480F",
-    "BRAND": "#D9480F",
-    "PRIMARY": "#B23A08",
-    "PRIMARY_HOVER": "#962F06",
-    "PRIMARY_ACTIVE": "#7A2605",
-    "PRIMARY_SOLID": "#C2410C",
-    "PRIMARY_SOLID_HOVER": "#A8380A",
-    "PRIMARY_SOLID_ACTIVE": "#8F2F08",
-    "PRIMARY_SOFT": "rgba(217, 72, 15, 0.10)",
-    "PRIMARY_BORDER": "rgba(194, 65, 12, 0.55)",
-    "SUCCESS": "#0B6E43",
-    "SUCCESS_SOFT": "rgba(11, 110, 67, 0.10)",
-    "SUCCESS_BORDER": "rgba(11, 110, 67, 0.55)",
-    "WARNING": "#80520A",
-    "WARNING_SOFT": "rgba(128, 82, 10, 0.11)",
-    "WARNING_BORDER": "rgba(128, 82, 10, 0.50)",
-    "ERROR": "#BC281E",
-    "ERROR_SOFT": "rgba(188, 40, 30, 0.09)",
-    "ERROR_BORDER": "rgba(188, 40, 30, 0.55)",
-    "INFO": "#1A5C9E",
-    "INFO_SOFT": "rgba(26, 92, 158, 0.10)",
-    "INFO_BORDER": "rgba(26, 92, 158, 0.50)",
-    "NEUTRAL_SOFT": "rgba(69, 76, 84, 0.10)",
-    "BENCH_TOP": "#E9E5D8",
-    "BENCH_SIDE": "#CFC9B8",
-    "BENCH_EDGE": "#BAB4A3",
+    "WELL": "#EFEEEA",
+    "BG": "#E8E7E3",
+    "BG_ELEVATED": "#F5F4F0",
+    "SURFACE": "#FCFBF8",
+    "SURFACE_HOVER": "#F1F0EC",
+    "SURFACE_ACTIVE": "#E6E5E0",
+    "BORDER": "#D0CEC7",
+    "BORDER_STRONG": "#B3B1A9",
+    "SILK": "#85837B",
+    "TEXT": "#141414",
+    "TEXT_SECONDARY": "#45443F",
+    "TEXT_MUTED": "#55544D",
+    "TEXT_DISABLED": "#A9A79F",
+    "TEXT_ON_PRIMARY": "#140A05",
+    "ACCENT": "#E24600",
+    "BRAND": "#E24600",
+    "PRIMARY": "#A63300",
+    "PRIMARY_HOVER": "#8A2A00",
+    "PRIMARY_ACTIVE": "#702200",
+    "PRIMARY_SOLID": "#FF5A1F",
+    "PRIMARY_SOLID_HOVER": "#FF7A45",
+    "PRIMARY_SOLID_ACTIVE": "#F04A0C",
+    "PRIMARY_SOFT": "rgba(226, 70, 0, 0.08)",
+    "PRIMARY_BORDER": "rgba(226, 70, 0, 0.55)",
+    "SUCCESS": "#7A590F",
+    "SUCCESS_SOFT": "rgba(160, 124, 44, 0.10)",
+    "SUCCESS_BORDER": "rgba(122, 89, 15, 0.55)",
+    "WARNING": "#874600",
+    "WARNING_SOFT": "rgba(135, 70, 0, 0.08)",
+    "WARNING_BORDER": "rgba(135, 70, 0, 0.50)",
+    "ERROR": "#B0211A",
+    "ERROR_SOFT": "rgba(184, 35, 26, 0.08)",
+    "ERROR_BORDER": "rgba(184, 35, 26, 0.55)",
+    "INFO": "#18579B",
+    "INFO_SOFT": "rgba(24, 87, 155, 0.08)",
+    "INFO_BORDER": "rgba(24, 87, 155, 0.50)",
+    "NEUTRAL_SOFT": "rgba(85, 84, 77, 0.08)",
+    "BENCH_TOP": "#E1E0DB",
+    "BENCH_SIDE": "#C9C7C0",
+    "BENCH_EDGE": "#B3B1A9",
 }
 
 PALETTES = {"dark": DARK_PALETTE, "light": LIGHT_PALETTE}
@@ -146,8 +148,8 @@ class Spacing:
 
 
 class Radius:
-    SM = 4      # controls: buttons, inputs, badges
-    MD = 6      # rows, cards, console
+    SM = 4      # controls: buttons, inputs, badges (small, like a machined part)
+    MD = 4      # rows, cards, console
 
 
 class Sizes:
@@ -160,10 +162,10 @@ class Sizes:
 
 
 class Typography:
-    # Bundled IBM Plex first (see app/ui/fonts.py); the rest is the fallback chain
-    # used when the files cannot be loaded.
-    FAMILIES = ["IBM Plex Sans", "Segoe UI Variable Text", "Segoe UI", "Inter", "Helvetica Neue", "Arial"]
-    MONO_FAMILIES = ["IBM Plex Mono", "Cascadia Mono", "Consolas", "JetBrains Mono", "Menlo", "monospace"]
+    # Bundled Instrument Sans / Geist Mono first (see app/ui/fonts.py); the rest is the
+    # fallback chain used when the files cannot be loaded.
+    FAMILIES = ["Instrument Sans", "Segoe UI Variable Text", "Segoe UI", "Inter", "Helvetica Neue", "Arial"]
+    MONO_FAMILIES = ["Geist Mono", "Cascadia Mono", "Consolas", "JetBrains Mono", "Menlo", "monospace"]
 
     TITLE = 17          # window / page titles
     HEADING = 14        # section headings
@@ -172,7 +174,7 @@ class Typography:
     CAPTION = 11
     MONO = 12
     LABEL = 10          # small uppercase technical labels (PORT, CHIP, FLASH)
-    LABEL_SPACING = 1.3  # px of extra letter spacing for those labels
+    LABEL_SPACING = 0.8  # px of extra letter spacing for those labels (mono, regular weight)
 
 
 def _css_families(families: list[str]) -> str:
@@ -277,8 +279,8 @@ def mono_font(size: int = Typography.MONO, weight: int = QFont.Weight.Normal) ->
 
 
 def label_font(size: int = Typography.LABEL) -> QFont:
-    """Small, semi-bold, letter-spaced face for uppercase technical labels."""
-    f = font(size, QFont.Weight.DemiBold)
+    """Small, letter-spaced mono face for uppercase technical labels, like silkscreen designators."""
+    f = mono_font(size)
     f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, Typography.LABEL_SPACING)
     return f
 
@@ -292,6 +294,15 @@ def _tone_rules(selector: str, prop: str) -> str:
     rules = []
     for name, (fg, soft) in TONES.items():
         rules.append(f'{selector}[{prop}="{name}"] {{ color: {fg}; background-color: {soft}; }}')
+    return "\n".join(rules)
+
+
+def _badge_outlines() -> str:
+    """Badges are silkscreen designators: an outline in the tone (or the silk color), never a pill."""
+    rules = []
+    for name in TONES:
+        border = Colors.SILK if name == "neutral" else getattr(Colors, f"{'PRIMARY' if name == 'primary' else name.upper()}_BORDER")
+        rules.append(f'Badge[tone="{name}"] {{ border: 1px solid {border}; }}')
     return "\n".join(rules)
 
 
@@ -332,11 +343,11 @@ StatusBar {{
     border-top: 1px solid {c.BORDER};
 }}
 StatusBar QLabel {{ font-family: {mono}; font-size: {t.CAPTION}px; }}
-QLabel#appName {{ font-size: {t.HEADING + 2}px; font-weight: 700; }}
+QLabel#appName {{ font-size: {t.HEADING + 2}px; font-weight: 400; letter-spacing: -0.2px; }}
 QLabel#appTagline {{ font-size: {t.CAPTION}px; color: {c.TEXT_MUTED}; }}
 QLabel#appLogo {{ background: transparent; }}
-QFrame#readout {{ background-color: {c.SURFACE}; border: 1px solid {c.BORDER}; border-radius: {r.SM}px; }}
-QFrame#readout QLabel#readoutValue {{ font-family: {mono}; font-size: {t.BODY}px; font-weight: 600; background: transparent; }}
+QFrame#readout {{ background-color: {c.WELL}; border: 1px solid {c.BORDER_STRONG}; border-radius: 3px; }}
+QFrame#readout QLabel#readoutValue {{ font-family: {mono}; font-size: {t.BODY}px; font-weight: 400; background: transparent; }}
 QFrame#readout QLabel#readoutDetail {{ font-family: {mono}; font-size: {t.CAPTION}px; color: {c.TEXT_SECONDARY}; background: transparent; }}
 QFrame#readout QLabel#techLabel {{ background: transparent; }}
 QFrame#vrule {{ background-color: {c.BORDER}; border: none; min-width: 1px; max-width: 1px; }}
@@ -344,30 +355,32 @@ QFrame#vrule {{ background-color: {c.BORDER}; border: none; min-width: 1px; max-
 /* ============================================================ */
 /* Typography helpers                                            */
 /* ============================================================ */
-QLabel#pageTitle {{ font-size: {t.TITLE}px; font-weight: 600; }}
-QLabel#sectionTitle {{ font-size: {t.HEADING}px; font-weight: 600; }}
+QLabel#pageTitle {{ font-size: {t.TITLE}px; font-weight: 400; }}
+QLabel#sectionTitle {{ font-size: {t.HEADING}px; font-weight: 400; }}
 QLabel#secondary {{ color: {c.TEXT_SECONDARY}; font-size: {t.SECONDARY}px; }}
 QLabel#muted {{ color: {c.TEXT_MUTED}; font-size: {t.SECONDARY}px; }}
 QLabel#caption {{ color: {c.TEXT_MUTED}; font-size: {t.CAPTION}px; }}
-QLabel#techLabel {{ color: {c.TEXT_MUTED}; font-size: {t.LABEL}px; font-weight: 600; }}
+QLabel#techLabel {{ color: {c.TEXT_MUTED}; font-family: {mono}; font-size: {t.LABEL}px; font-weight: 400; }}
 QLabel#techLabel[accent="true"] {{ color: {c.PRIMARY}; }}
 QLabel[mono="true"] {{ font-family: {mono}; }}
 
 /* ============================================================ */
 /* Buttons                                                       */
 /* ============================================================ */
+/* Keycaps: lit top edge, a 1px rim and a darker bottom lip. */
 QPushButton {{
-    background-color: {c.SURFACE_HOVER};
+    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {c.SURFACE_ACTIVE}, stop:0.6 {c.SURFACE_HOVER});
     color: {c.TEXT};
-    border: 1px solid {c.BORDER_STRONG};
-    border-radius: {r.SM}px;
+    border: 1px solid {c.SILK};
+    border-bottom-color: {c.BORDER_STRONG};
+    border-radius: 3px;
     padding: 0 {s.MD}px;
     min-height: {z.CONTROL}px;
     max-height: {z.CONTROL}px;
-    font-weight: 500;
+    font-weight: 400;
 }}
 QPushButton:hover {{ background-color: {c.SURFACE_ACTIVE}; border-color: {c.TEXT_MUTED}; }}
-QPushButton:pressed {{ background-color: {c.SURFACE}; }}
+QPushButton:pressed {{ background-color: {c.SURFACE}; border-top-color: {c.BORDER_STRONG}; border-bottom-color: {c.SILK}; }}
 QPushButton:focus {{ outline: none; border: 2px solid {c.ACCENT}; }}
 QPushButton:disabled {{
     background-color: {c.SURFACE};
@@ -376,10 +389,11 @@ QPushButton:disabled {{
 }}
 
 Button[variant="primary"] {{
-    background-color: {c.PRIMARY_SOLID};
+    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {c.PRIMARY_SOLID_HOVER}, stop:0.55 {c.PRIMARY_SOLID});
     color: {c.TEXT_ON_PRIMARY};
-    border: 1px solid {c.PRIMARY_SOLID};
-    font-weight: 600;
+    border: 1px solid {c.PRIMARY_SOLID_ACTIVE};
+    border-bottom-color: {c.TEXT_ON_PRIMARY};
+    font-weight: 700;
 }}
 Button[variant="primary"]:hover {{ background-color: {c.PRIMARY_SOLID_HOVER}; border-color: {c.PRIMARY_SOLID_HOVER}; }}
 Button[variant="primary"]:pressed {{ background-color: {c.PRIMARY_SOLID_ACTIVE}; border-color: {c.PRIMARY_SOLID_ACTIVE}; }}
@@ -439,7 +453,7 @@ LinkButton {{
     border: none;
     color: {c.TEXT_SECONDARY};
     font-size: {t.SECONDARY}px;
-    font-weight: 500;
+    font-weight: 400;
     padding: 0 {s.XS}px;
     min-height: 22px;
     max-height: 22px;
@@ -453,29 +467,37 @@ LinkButton:disabled {{ background: transparent; border: none; color: {c.TEXT_DIS
 /* Badges & status                                               */
 /* ============================================================ */
 Badge {{
-    border-radius: {r.SM}px;
+    border-radius: 0;
     padding: 2px {s.SM}px;
     font-family: {mono};
     font-size: {t.CAPTION}px;
-    font-weight: 600;
+    font-weight: 400;
     min-height: 18px;
     max-height: 18px;
 }}
 {_tone_rules("Badge", "tone")}
+{_badge_outlines()}
+Badge[seal="true"], Badge[seal="true"][tone="success"], Badge[seal="true"][tone="warning"] {{
+    background: transparent;
+    border: none;
+    padding: 2px 0 2px 20px;
+}}
 
 /* StatusDot is painted (LED with a halo); see components/badge.py */
 
 /* ============================================================ */
 /* Progress                                                      */
 /* ============================================================ */
+/* A level meter: Fusion draws the chunk as separate segments when it has a width and margin. */
 ProgressBar {{
-    background-color: {c.SURFACE_ACTIVE};
+    background-color: {c.WELL};
     border: none;
-    border-radius: 2px;
-    min-height: 4px;
-    max-height: 4px;
+    border-radius: 0;
+    min-height: 8px;
+    max-height: 8px;
 }}
-ProgressBar::chunk {{ background-color: {c.PRIMARY}; border-radius: 2px; }}
+ProgressBar::chunk {{ background-color: {c.ACCENT}; width: 6px; margin-right: 3px; border-radius: 0; }}
+ProgressBar[tone="primary"]::chunk {{ background-color: {c.ACCENT}; }}
 ProgressBar[tone="success"]::chunk {{ background-color: {c.SUCCESS}; }}
 ProgressBar[tone="warning"]::chunk {{ background-color: {c.WARNING}; }}
 ProgressBar[tone="error"]::chunk {{ background-color: {c.ERROR}; }}
@@ -523,11 +545,11 @@ DeviceRow[state="error"], DeviceRow[state="error"]:hover {{
     background-color: {c.SURFACE};
     border-color: {c.ERROR_BORDER};
 }}
-DeviceRow QLabel#port {{ font-family: {mono}; font-size: {t.BODY}px; font-weight: 600; background: transparent; }}
+DeviceRow QLabel#port {{ font-family: {mono}; font-size: {t.BODY}px; font-weight: 400; background: transparent; }}
 DeviceRow QLabel#description {{ font-family: {mono}; font-size: {t.CAPTION}px; color: {c.TEXT_MUTED}; background: transparent; }}
 DeviceRow QLabel#description:disabled {{ color: {c.TEXT_MUTED}; }}
 DeviceRow[compat="false"] QLabel#port {{ color: {c.TEXT_SECONDARY}; }}
-DeviceRow QLabel#statusText {{ font-size: {t.SECONDARY}px; font-weight: 500; color: {c.TEXT_SECONDARY}; background: transparent; }}
+DeviceRow QLabel#statusText {{ font-size: {t.SECONDARY}px; font-weight: 400; color: {c.TEXT_SECONDARY}; background: transparent; }}
 DeviceRow QLabel#statusText[tone="success"] {{ color: {c.SUCCESS}; }}
 DeviceRow QLabel#statusText[tone="error"] {{ color: {c.ERROR}; }}
 DeviceRow QLabel#statusText[tone="warning"] {{ color: {c.WARNING}; }}
@@ -608,36 +630,36 @@ FirmwarePanel {{
 }}
 FirmwarePanel QLabel {{ background: transparent; }}
 FirmwarePanel QLabel#summary {{ color: {c.TEXT_SECONDARY}; font-size: {t.SECONDARY}px; }}
-FirmwarePanel QLabel#fwName {{ font-size: {t.BODY}px; font-weight: 600; }}
-FirmwarePanel QLabel#fieldLabel {{ color: {c.TEXT_MUTED}; font-size: {t.LABEL}px; font-weight: 600; }}
+FirmwarePanel QLabel#fwName {{ font-size: {t.BODY}px; font-weight: 400; }}
+FirmwarePanel QLabel#fieldLabel {{ color: {c.TEXT_MUTED}; font-family: {mono}; font-size: {t.LABEL}px; font-weight: 400; }}
 FirmwarePanel QLabel#inlineError {{ color: {c.ERROR}; font-size: {t.SECONDARY}px; }}
 FirmwarePanel QLabel#inlineWarning {{ color: {c.WARNING}; font-size: {t.SECONDARY}px; }}
 FirmwarePanel QLabel#partCell {{ font-family: {mono}; color: {c.TEXT_SECONDARY}; font-size: {t.CAPTION}px; }}
-FirmwarePanel QLabel#partHead {{ color: {c.TEXT_MUTED}; font-size: {t.LABEL}px; font-weight: 600; }}
+FirmwarePanel QLabel#partHead {{ color: {c.TEXT_MUTED}; font-family: {mono}; font-size: {t.LABEL}px; font-weight: 400; }}
 FirmwarePanel QFrame#divider {{ background-color: {c.BORDER}; border: none; max-height: 1px; min-height: 1px; }}
 FirmwarePanel QScrollArea {{ background: transparent; }}
 
 Segmented {{
-    background-color: {c.BG};
-    border: 1px solid {c.BORDER};
-    border-radius: {r.SM}px;
+    background-color: {c.WELL};
+    border: 1px solid {c.SILK};
+    border-radius: 3px;
 }}
 SegmentButton {{
     background-color: transparent;
     color: {c.TEXT_SECONDARY};
     border: 1px solid transparent;
-    border-radius: 3px;
+    border-radius: 0;
     padding: 0 {s.MD}px;
     min-height: 26px;
     max-height: 26px;
-    font-weight: 500;
+    font-weight: 400;
 }}
 SegmentButton:hover {{ background-color: {c.SURFACE_HOVER}; color: {c.TEXT}; }}
 SegmentButton:pressed {{ background-color: {c.SURFACE_ACTIVE}; }}
 SegmentButton:checked {{
-    background-color: {c.PRIMARY_SOFT};
-    color: {c.PRIMARY};
-    border-color: {c.PRIMARY_BORDER};
+    background-color: {c.TEXT};
+    color: {c.BG};
+    border-color: {c.TEXT};
 }}
 SegmentButton:focus {{ border: 2px solid {c.ACCENT}; }}
 
@@ -689,23 +711,25 @@ OptionCheck QLabel:disabled {{ color: {c.TEXT_DISABLED}; }}
 /* Workshop banner & toasts                                      */
 /* ============================================================ */
 WorkshopBanner {{
-    background-color: {c.PRIMARY_SOFT};
+    background-color: {c.SURFACE};
     border: 1px solid {c.PRIMARY_BORDER};
-    border-radius: {r.MD}px;
+    border-radius: 0;
 }}
-WorkshopBanner QLabel {{ color: {c.TEXT}; font-weight: 600; background: transparent; }}
+WorkshopBanner QLabel {{ color: {c.TEXT}; font-weight: 400; background: transparent; }}
 WorkshopBanner QLabel#techLabel {{ color: {c.PRIMARY}; }}
 
 Toast {{
     background-color: {c.SURFACE_HOVER};
-    border: 1px solid {c.BORDER_STRONG};
-    border-radius: {r.MD}px;
+    border: 1px solid {c.SILK};
+    border-radius: 0;
 }}
 Toast[tone="success"] {{ border-color: {c.SUCCESS_BORDER}; }}
 Toast[tone="warning"] {{ border-color: {c.WARNING_BORDER}; }}
 Toast[tone="error"] {{ border-color: {c.ERROR_BORDER}; }}
 Toast[tone="info"] {{ border-color: {c.INFO_BORDER}; }}
-Toast QLabel#toastTitle {{ font-weight: 600; font-size: {t.BODY}px; background: transparent; }}
+Toast QLabel#toastTitle {{ font-weight: 400; font-size: {t.BODY}px; background: transparent; }}
+Toast[tone="success"] QLabel#toastTitle {{ color: {c.SUCCESS}; }}
+Toast[tone="error"] QLabel#toastTitle {{ color: {c.ERROR}; }}
 Toast QLabel#toastText {{ color: {c.TEXT_SECONDARY}; font-size: {t.SECONDARY}px; background: transparent; }}
 
 /* Empty state */

@@ -1,6 +1,6 @@
-"""Bundled typefaces: IBM Plex Sans (interface) and IBM Plex Mono (data).
+"""Bundled typefaces: Instrument Sans (interface) and Geist Mono (data, console).
 
-The files live in ``app/ui/assets/fonts`` (WOFF, Latin subset, SIL OFL 1.1; the
+The files live in ``app/ui/assets/fonts`` (TrueType, Latin subset, SIL OFL 1.1; the
 license texts sit next to them). They are registered with ``QFontDatabase`` at
 startup. Loading is best effort: if a file is missing or Qt cannot read it the
 stylesheet simply falls through to the system families listed in
@@ -14,18 +14,17 @@ from PySide6.QtGui import QFontDatabase
 
 from app.paths import resource_path
 
-SANS_FAMILY = "IBM Plex Sans"
-MONO_FAMILY = "IBM Plex Mono"
+SANS_FAMILY = "Instrument Sans"
+MONO_FAMILY = "Geist Mono"
 
+# Two weights only, like the web app: regular everywhere, bold for the primary action.
 FONT_FILES = (
-    "ibm-plex-sans-latin-400-normal.woff",
-    "ibm-plex-sans-latin-500-normal.woff",
-    "ibm-plex-sans-latin-600-normal.woff",
-    "ibm-plex-sans-latin-700-normal.woff",
-    "ibm-plex-mono-latin-400-normal.woff",
-    "ibm-plex-mono-latin-500-normal.woff",
-    "ibm-plex-mono-latin-600-normal.woff",
+    "InstrumentSans-Regular.ttf",
+    "InstrumentSans-Bold.ttf",
+    "GeistMono-Regular.ttf",
+    "GeistMono-Bold.ttf",
 )
+LICENSE_FILES = ("OFL-Instrument-Sans.txt", "OFL-Geist-Mono.txt")
 
 
 def fonts_dir() -> Path:

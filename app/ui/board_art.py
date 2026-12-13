@@ -41,13 +41,15 @@ _L, _W = 52.0, 28.0
 _Z0, _T = 3.0, 2.0             # PCB floats 3 mm over the bench and is 2 mm thick (exaggerated)
 _ZT = _Z0 + _T                 # top face of the PCB
 
+# Same signal colors as the rest of the interface: orange = working, gold = done, coral = error.
 _LED_COLORS = {
     "off": "#2A3038",
-    "power": "#5AB0FF",
-    "flashing": "#FFB020",
-    "done": "#3DDC97",
-    "error": "#FF5A4F",
+    "power": "#9CC4EC",
+    "flashing": "#FF6A2A",
+    "done": "#DCBB72",
+    "error": "#FF7B72",
 }
+_ENIG = "#A8884A"          # gold-plated pads and rings (ENIG finish)
 
 
 def clean_label(chip: str | None) -> str:
@@ -207,19 +209,19 @@ def _bench(sc: _Scene, mode_colors: dict[str, str]) -> None:
 
 
 def _pcb(sc: _Scene, state: str) -> None:
-    sc.add(-50, sc.box(0, 0, _Z0, _L, _W, _ZT, "url(#pcbTop)", "#0B1218", "#070B0F", "#0A0F14", 0.5))
+    sc.add(-50, sc.box(0, 0, _Z0, _L, _W, _ZT, "url(#pcbTop)", "#0C0F12", "#07090B", "#0A0C0F", 0.5))
     # bevel: light catching the two front edges, a dark rim on the far ones, inner keyline
     bevel = [
-        sc.line([(0, _W, _ZT), (_L, _W, _ZT), (_L, 0, _ZT)], "#5A6B7D", 0.9, 0.85),
-        sc.line([(0, _W, _ZT), (0, 0, _ZT), (_L, 0, _ZT)], "#1B2733", 0.9, 0.9),
+        sc.line([(0, _W, _ZT), (_L, _W, _ZT), (_L, 0, _ZT)], "#4A525B", 0.9, 0.85),
+        sc.line([(0, _W, _ZT), (0, 0, _ZT), (_L, 0, _ZT)], "#15191D", 0.9, 0.9),
         sc.poly([(1.1, 1.1, _ZT), (_L - 1.1, 1.1, _ZT), (_L - 1.1, _W - 1.1, _ZT), (1.1, _W - 1.1, _ZT)],
-                "none", "#24323F", 0.6),
+                "none", "#5B636B", 0.45),          # silkscreen keyline
     ]
     # mounting holes
     for hx, hy in ((2.4, 2.4), (_L - 2.4, 2.4), (2.4, _W - 2.4), (_L - 2.4, _W - 2.4)):
-        bevel.append(sc.ellipse(hx, hy, _ZT, 0.85, "#05080B", 1.0, "#3A4A5A", 0.6))
+        bevel.append(sc.ellipse(hx, hy, _ZT, 0.85, "#05080B", 1.0, _ENIG, 0.7))
     # copper traces and vias
-    trace = "#233342"
+    trace = "#20262C"          # copper under a black mask
     for pts in (
         [(8.5, 4.0), (8.5, 9.0), (6.0, 11.5), (2.0, 11.5)],
         [(8.5, 24.0), (8.5, 19.0), (6.0, 16.5), (2.0, 16.5)],
@@ -231,7 +233,7 @@ def _pcb(sc: _Scene, state: str) -> None:
     ):
         bevel.append(sc.line([(px, py, _ZT) for px, py in pts], trace, 1.0, 0.95))
     for vx, vy in ((8.5, 4.0), (8.5, 24.0), (37.5, 12.0), (37.5, 16.0), (46, 4.5), (46, 23.5), (33.5, 11.0), (33.5, 17.0)):
-        bevel.append(sc.ellipse(vx, vy, _ZT, 0.38, "#3A4C5E"))
+        bevel.append(sc.ellipse(vx, vy, _ZT, 0.38, _ENIG))
     # printed antenna (meander) at the far end
     ant = []
     x, y_lo, y_hi = 1.6, 6.5, 21.5
@@ -240,7 +242,7 @@ def _pcb(sc: _Scene, state: str) -> None:
         ant.append((x, y_lo if len(ant) % 2 == 1 else y_hi))
         x += 1.5
         ant.append((x, y_lo if len(ant) % 2 == 0 else y_hi))
-    bevel.append(sc.line([(a, b, _ZT) for a, b in ant], "#8A7A4A", 0.9, 0.85))
+    bevel.append(sc.line([(a, b, _ZT) for a, b in ant], _ENIG, 0.9, 0.85))
     sc.add(-49, "".join(bevel))
 
 
@@ -252,17 +254,17 @@ def _traces_usb_to_module(sc: _Scene, state: str) -> None:
     if state == "flashing":
         for pts in paths:
             p = [(a, b, _ZT + 0.02) for a, b in pts]
-            sc.add(-45, sc.line(p, "#FFB020", 3.2, 0.16))
-            sc.add(-44, sc.line(p, "#FFB020", 1.5, 0.95, "4 5"))
+            sc.add(-45, sc.line(p, _LED_COLORS["flashing"], 3.2, 0.16))
+            sc.add(-44, sc.line(p, _LED_COLORS["flashing"], 1.5, 0.95, "4 5"))
     elif state == "done":
         for pts in paths:
-            sc.add(-44, sc.line([(a, b, _ZT + 0.02) for a, b in pts], "#3DDC97", 1.3, 0.85))
+            sc.add(-44, sc.line([(a, b, _ZT + 0.02) for a, b in pts], _LED_COLORS["done"], 1.3, 0.85))
     elif state == "error":
         for pts in paths:
-            sc.add(-44, sc.line([(a, b, _ZT + 0.02) for a, b in pts], "#FF5A4F", 1.3, 0.55, "2 4"))
+            sc.add(-44, sc.line([(a, b, _ZT + 0.02) for a, b in pts], _LED_COLORS["error"], 1.3, 0.55, "2 4"))
     else:
         for pts in paths:
-            sc.add(-44, sc.line([(a, b, _ZT + 0.02) for a, b in pts], "#2D4054", 1.3, 0.9))
+            sc.add(-44, sc.line([(a, b, _ZT + 0.02) for a, b in pts], "#262C33", 1.3, 0.9))
 
 
 def _module(sc: _Scene, label: str) -> None:
@@ -314,7 +316,7 @@ def _small_parts(sc: _Scene) -> None:
         parts = [sc.box(40.0, by, _ZT, 43.8, by + 3.8, _ZT + 1.5, "#C9D1D9", "#8E99A5", "#5E6874", "#4A545F", 0.4),
                  sc.ellipse(41.9, by + 1.9, _ZT + 1.5, 1.05, "#171A1E", 1.0, "#3D4650", 0.5)]
         sc.add_solid((40.0, 43.8, by, by + 3.8, _ZT, _ZT + 1.5), "".join(parts))
-        sc.add(-48, sc.text_on_plane(38.4 if name == "EN" else 38.4, by + 2.7, _ZT, name, 1.6, "#9FB0C0", 600,
+        sc.add(-48, sc.text_on_plane(38.4 if name == "EN" else 38.4, by + 2.7, _ZT, name, 1.6, "#C9CED3", 400,
                                      anchor="end", opacity=0.7))
     # USB-UART bridge (QFN-style black package)
     qfn = [sc.box(35.0, 11.0, _ZT, 41.0, 17.0, _ZT + 0.8, "#101316", "#0B0D10", "#07090A", "#1E242A", 0.4),
@@ -372,7 +374,7 @@ def board_svg(chip: str | None = None, state: str = "idle", mode: str | None = N
     defs = (
         '<defs>'
         '<linearGradient id="pcbTop" x1="0" y1="0" x2="1" y2="1">'
-        '<stop offset="0" stop-color="#1D2935"/><stop offset="1" stop-color="#101923"/></linearGradient>'
+        '<stop offset="0" stop-color="#1A1F24"/><stop offset="1" stop-color="#0E1114"/></linearGradient>'
         '<linearGradient id="metalTop" x1="0" y1="0" x2="1" y2="1">'
         '<stop offset="0" stop-color="#EEF2F5"/><stop offset="0.55" stop-color="#B7C1CB"/>'
         '<stop offset="1" stop-color="#8E9AA7"/></linearGradient>'

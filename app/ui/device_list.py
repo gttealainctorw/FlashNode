@@ -60,7 +60,7 @@ def status_style(text: str) -> tuple[str, str]:
     return "neutral", "idle"
 
 
-# Row state -> color token of the LED rail on the left edge of a row
+# Row state -> color token of the pin-1 mark in the top-left corner of a row
 _RAIL = {"busy": "ACCENT", "flashing": "ACCENT", "done": "SUCCESS", "error": "ERROR",
          "queued": "BORDER_STRONG", "cancelled": "WARNING"}
 TRACK_WIDTH = 164
@@ -175,7 +175,7 @@ class DeviceRow(QFrame):
         light = QColor(255, 255, 255, 14 if theme.current_mode() == "dark" else 150)
         painter.setPen(light)
         painter.drawLine(8, 1, self.width() - 9, 1)
-        # LED rail: shows the job state (or the selection) without reading any text
+        # pin-1 mark, as on a silkscreen footprint: shows the job state (or the selection) at a glance
         state = self.property("state")
         token = _RAIL.get(state)
         if token is None and self.property("selected"):
@@ -185,7 +185,7 @@ class DeviceRow(QFrame):
         if token is not None:
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(QColor(getattr(Colors, token)))
-            painter.drawRoundedRect(QRectF(0.5, 12, 3, self.height() - 24), 1.5, 1.5)
+            painter.drawEllipse(QRectF(6, 6, 5, 5))
 
     # -- selection --------------------------------------------------------
 

@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout
 from app import chips
 from app.ui import icons
 from app.ui.board_art import BoardHero
-from app.ui.components import Button, ElidedLabel, StatusDot, TechLabel
+from app.ui.components import Button, DotMatrixLabel, ElidedLabel, SerialLink, TechLabel
 from app.ui.theme import Sizes, Spacing
 
 NO_CHIP = "—"
@@ -44,9 +44,9 @@ class TopBar(QFrame):
         readout.setObjectName("readout")
         readout_layout = QVBoxLayout(readout)
         readout_layout.setContentsMargins(Spacing.MD, Spacing.XS + 1, Spacing.MD, Spacing.XS + 1)
-        readout_layout.setSpacing(0)
+        readout_layout.setSpacing(3)
         self.chip_caption = TechLabel("Chip")
-        self.chip_value = QLabel(NO_CHIP)
+        self.chip_value = DotMatrixLabel(NO_CHIP, height=12)
         self.chip_value.setObjectName("readoutValue")
         self.chip_value.setMinimumWidth(84)
         readout_layout.addWidget(self.chip_caption)
@@ -58,7 +58,9 @@ class TopBar(QFrame):
         rule.setFixedHeight(28)
         self.rule = rule
 
-        self.dot = StatusDot("neutral")
+        self.link = SerialLink("off")
+        self._count = 0
+        self._board_state = "offline"
         self.connection = QLabel("No devices connected")
         self.connection.setObjectName("secondary")
 
@@ -74,7 +76,7 @@ class TopBar(QFrame):
         layout.addSpacing(Spacing.SM)
         layout.addWidget(self.rule, 0, Qt.AlignmentFlag.AlignVCenter)
         layout.addSpacing(Spacing.SM)
-        layout.addWidget(self.dot)
+        layout.addWidget(self.link, 0, Qt.AlignmentFlag.AlignVCenter)
         layout.addSpacing(Spacing.XS)
         layout.addWidget(self.connection)
         layout.addSpacing(Spacing.SM)
@@ -99,12 +101,26 @@ class TopBar(QFrame):
         label = chips.chip_label(chip) if chip else ""
         self.hero.set_board(label or None, state)
         self.chip_value.setText(label or NO_CHIP)
+        self._board_state = state
+        self._refresh_link()
 
     def set_connected_count(self, count: int) -> None:
+        self._count = count
+        self._refresh_link()
         if count <= 0:
-            self.dot.set_tone("neutral")
             self.connection.setText("No devices connected")
         else:
-            self.dot.set_tone("success")
             noun = "device" if count == 1 else "devices"
             self.connection.setText(f"{count} {noun} connected")
+
+    def _refresh_link(self) -> None:
+        """TX/RX: dark with no boards, RX lit when linked, both alternating while flashing, coral on error."""
+        if self._count <= 0:
+            state = "off"
+        elif self._board_state == "flashing":
+            state = "busy"
+        elif self._board_state == "error":
+            state = "err"
+        else:
+            state = "idle"
+        self.link.set_state(state)

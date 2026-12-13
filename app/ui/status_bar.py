@@ -2,7 +2,7 @@
 
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel
 
-from app.ui.components import Badge, ProgressBar, StatusDot
+from app.ui.components import Badge, DotMatrixLabel, ProgressBar, StatusDot
 from app.ui.theme import Sizes, Spacing
 
 
@@ -22,8 +22,7 @@ class StatusBar(QFrame):
         self.progress = ProgressBar("primary")
         self.progress.setFixedWidth(140)
         self.progress.setVisible(False)
-        self.progress_label = QLabel("")
-        self.progress_label.setObjectName("muted")
+        self.progress_label = DotMatrixLabel("", height=9, tone="accent", unlit=False)
         self.progress_label.setVisible(False)
 
         self.update_badge = Badge("", "primary")

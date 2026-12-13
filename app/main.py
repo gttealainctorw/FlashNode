@@ -72,7 +72,7 @@ def run():
     app = QApplication(sys.argv)
     app.setApplicationName("FlashNode")
     app.setApplicationDisplayName("FlashNode")
-    load_fonts()                 # IBM Plex; silently falls back to the system fonts if unavailable
+    load_fonts()                 # Instrument Sans + Geist Mono; silently falls back to the system fonts if unavailable
     apply_theme(app)
     app.setWindowIcon(app_icon())
 

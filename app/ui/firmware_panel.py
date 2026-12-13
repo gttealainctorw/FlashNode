@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
 from app import chips
 from app.ui.boardinfo import format_bytes, format_flash_size
 from app.ui.components import (
-    Badge, Button, ElidedLabel, FlowLayout, OptionCheck, Segmented, Select, TechLabel, set_style_property,
+    Badge, Button, ElidedLabel, FlowLayout, OptionCheck, Seal, Segmented, Select, TechLabel, set_style_property,
 )
 from app.ui import icons
 from app.ui.theme import Colors, Spacing, mono_font
@@ -332,7 +332,7 @@ class FirmwarePanel(QFrame):
             line = QHBoxLayout()
             line.setContentsMargins(0, 0, 0, 0)
             line.setSpacing(Spacing.SM)
-            badge = Badge(text, tone)
+            badge = Seal(text, tone)
             badge.setToolTip(tip)
             badge.setAccessibleName(f"{text}: {', '.join(groups[kind])}")
             line.addWidget(badge)
