@@ -89,8 +89,8 @@ Windows.
     </td>
     <td valign="top">
       <b>Privado desde el diseño</b><br>
-      Todo corre en tu computadora. Content-Security-Policy estricta, sin scripts de terceros ni analítica. Funciona
-      sin conexión una vez cargada, en español e inglés.
+      Todo corre en tu computadora. Content-Security-Policy estricta, sin scripts de terceros ni cookies; las visitas
+      solo se cuentan de forma anónima en el servidor. Funciona sin conexión una vez cargada, en español e inglés.
     </td>
   </tr>
 </table>
@@ -227,6 +227,12 @@ El asistente analiza proyectos, adapta pines y explica los errores del puerto se
   y nunca acepta una URL de firmware desde la barra de direcciones. Tres pequeñas Pages Functions de Cloudflare hacen
   solo lo que una página estática no puede: traer releases de GitHub y paquetes de MicroPython (CORS), pasar las
   consultas a Z.ai y atender el nivel de IA sin clave.
+- **Las visitas se cuentan de forma anónima, en el servidor.** Cada carga de la página suma un registro con el país, el
+  sitio de origen, la familia del navegador, si es teléfono o computadora, el idioma del navegador y una etiqueta
+  opcional `?ref=`. Para esto no corre ningún script en la página ni se pone ninguna cookie, y nunca se guardan la IP,
+  el user agent completo ni la URL de origen completa, así que no se pueden unir dos visitas. Los registros duran tres
+  meses (Cloudflare Workers Analytics Engine). Código:
+  [`web/functions/_lib/visits.ts`](web/functions/_lib/visits.ts).
 - **La app de escritorio** ejecuta esptool en un proceso aparte con una lista de argumentos (sin shell), revisa los
   nombres de puerto contra una lista permitida, limita dónde busca DLL y neutraliza las fórmulas en los reportes CSV.
 

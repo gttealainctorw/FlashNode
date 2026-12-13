@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "description": "Functions run only for the page (anonymous visit count) and the API; static assets skip them.",
+  "include": ["/", "/index.html", "/api/*"],
+  "exclude": []
+}

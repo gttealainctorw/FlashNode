@@ -7,3 +7,10 @@ compatibility_date = "2026-12-01"
 # the daily allocation is used, so this cannot generate charges.
 [ai]
 binding = "AI"
+
+# Anonymous visit count (functions/_middleware.ts, functions/_lib/visits.ts): one data point per page view in
+# Workers Analytics Engine. Free plan: 100,000 data points a day; data kept three months. The dataset is created on
+# the first write. Read it with `npm run stats` (scripts/stats.mjs).
+[[analytics_engine_datasets]]
+binding = "VISITS"
+dataset = "flashnode_visits"

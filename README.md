@@ -87,8 +87,8 @@ erases, writes, verifies and resets the board. No Python, no esptool, no drivers
     </td>
     <td valign="top">
       <b>Private by design</b><br>
-      Everything runs on your computer. Strict Content-Security-Policy, no third-party scripts, no analytics. Works
-      offline once loaded, in English and Spanish.
+      Everything runs on your computer. Strict Content-Security-Policy, no third-party scripts, no cookies; visits are
+      only counted anonymously on the server. Works offline once loaded, in English and Spanish.
     </td>
   </tr>
 </table>
@@ -224,6 +224,11 @@ The assistant analyses projects, adapts pins and explains serial errors. FlashNo
   parties and never accepts a firmware URL from the address bar. Three small Cloudflare Pages Functions only do what a
   static page cannot: fetch GitHub releases and MicroPython packages (CORS), relay Z.ai requests and serve the keyless
   AI tier.
+- **Visits are counted anonymously, on the server.** Each page load adds one entry with the country, the referring
+  site, the browser family, phone or computer, the browser language and an optional `?ref=` tag. No script runs in
+  the page for this, no cookie is set, and the IP address, full user agent and full referrer are never stored, so two
+  visits cannot be linked. Entries are kept three months (Cloudflare Workers Analytics Engine). Code:
+  [`web/functions/_lib/visits.ts`](web/functions/_lib/visits.ts).
 - **The desktop app** runs esptool in a child process with an argument list (no shell), checks serial port names
   against an allowlist, restricts its DLL search path and neutralises spreadsheet formulas in CSV reports.
 

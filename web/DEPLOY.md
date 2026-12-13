@@ -121,6 +121,37 @@ web. La Ruta 2 sigue sirviendo para publicar a mano o en `preview`.
   la cuenta; para probar en local sin él, usa `npm run preview` (sin Functions) o una rama de
   vista previa.
 
+## Visitas (contador anónimo y tablero)
+
+La web cuenta las visitas en el servidor, sin scripts ni cookies:
+
+* `functions/_middleware.ts` corre solo para la página y `/api/*` (lo fija `public/_routes.json`; los archivos
+  estáticos no pasan por Functions). Por cada carga de la página de **flashnode.pages.dev** escribe un registro en
+  **Workers Analytics Engine** (dataset `flashnode_visits`, enlace `VISITS` en `wrangler.toml`).
+* Qué guarda y qué no: `functions/_lib/visits.ts`. No cuenta bots, vistas previas (`*.flashnode.pages.dev`),
+  prefetch ni pruebas locales. Nunca guarda IP, user agent completo, URL de origen completa ni cookies.
+* Plan gratuito: 100 000 registros al día; los datos duran tres meses. El dataset se crea solo con la primera visita
+  después de desplegar.
+* Para medir de dónde viene la gente, comparte enlaces con etiqueta: `https://flashnode.pages.dev/?ref=hn`,
+  `?ref=reddit`, `?utm_source=...`.
+
+**Tablero** (en tu equipo, privado): `npm run stats -- --open` desde `web/` genera `stats-out/dashboard.html` (fuera de
+git) con las visitas de los últimos 30 días (`--days 7` para menos) y los números de GitHub (estrellas, visitas y
+clones del repositorio, de dónde llegan, descargas del instalador). GitHub usa tu sesión de `gh`. Para las visitas:
+
+1. En Cloudflare: **My Profile → API Tokens → Create Token → Custom token**, con un solo permiso:
+   **Account → Account Analytics → Read** (solo lectura), limitado a tu cuenta.
+2. Guárdalo, junto con el ID de la cuenta, como variables de entorno de tu usuario (PowerShell; cierra y vuelve a
+   abrir la terminal después):
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable('CLOUDFLARE_ACCOUNT_ID', '<id de la cuenta>', 'User')
+   [Environment]::SetEnvironmentVariable('CLOUDFLARE_STATS_TOKEN', '<token de solo lectura>', 'User')
+   ```
+
+   Es un token distinto del de publicación (`CLOUDFLARE_API_TOKEN` de GitHub Actions): este solo puede leer
+   estadísticas.
+
 ## Comprobar el despliegue
 
 1. Abre la URL en **Chrome o Edge de escritorio** (en Firefox, Safari o móviles verás

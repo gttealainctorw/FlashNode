@@ -11,10 +11,11 @@ Live site: **https://flashnode.pages.dev**
 * [`esptool-js`](https://github.com/espressif/esptool-js) 0.7 (Espressif, Apache-2.0) over the **Web Serial API**.
 * Three.js for the 3D board stage (lazy-loaded; an SVG illustration replaces it without WebGL
   or with reduced motion).
-* IBM Plex Sans / Mono (self-hosted through `@fontsource`, SIL OFL). No CDN, no analytics,
-  no third-party scripts.
+* IBM Plex Sans / Mono (self-hosted through `@fontsource`, SIL OFL). No CDN, no cookies,
+  no third-party scripts. Visits are counted anonymously on the server (`functions/_lib/visits.ts`).
 * Cloudflare Pages Functions (`functions/`) for the three things a static page cannot do:
-  a download proxy, an AI relay and the free AI tier.
+  a download proxy, an AI relay and the free AI tier, plus a middleware that counts page views
+  (`public/_routes.json` keeps static assets out of Functions).
 
 ## Commands
 

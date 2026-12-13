@@ -6,3 +6,4 @@ public/firmware/catalog.json
 *.log
 .wrangler/
 .DS_Store
+stats-out/
