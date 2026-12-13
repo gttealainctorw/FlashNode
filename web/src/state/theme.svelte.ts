@@ -29,7 +29,7 @@ function apply(): void {
   if (typeof document === 'undefined') return;
   const theme = resolved();
   document.documentElement.setAttribute('data-theme', theme);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#F4F1EA' : '#0B0D10');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#E8E7E3' : '#1D2227');
 }
 
 export const theme = {

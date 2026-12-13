@@ -1,6 +1,6 @@
 /**
- * "Flashear con FlashNode" badge for READMEs: a 20 px high flat badge in the FlashNode palette (dark graphite +
- * amber, or light paper + ink + orange), and generators for the Markdown / HTML / reStructuredText snippets that
+ * "Flashear con FlashNode" badge for READMEs: a 20 px high flat badge in the FlashNode palette (dark solder mask +
+ * orange, or light datasheet paper + ink + orange), and generators for the Markdown / HTML / reStructuredText snippets that
  * link it to `?repo=` or `?recipe=` deep links.
  *
  * `public/badge.svg` and `public/badge-light.svg` are the output of {@link badgeSvg} with the default options
@@ -20,10 +20,10 @@ interface BadgePalette {
   readonly border: string;
 }
 
-/** Colours from the FlashNode design tokens (docs/PROMPT_FlashNode_3.0.md section 2.3). */
+/** Colours from the FlashNode design tokens (src/design/tokens.css, 3.2 solder-mask themes). */
 export const BADGE_PALETTES: Readonly<Record<BadgeTheme, BadgePalette>> = {
-  dark: { iconBg: '#0B0D10', iconFg: '#FFB020', textBg: '#171C22', text: '#E8ECEF', border: '#262D36' },
-  light: { iconBg: '#D9480F', iconFg: '#F4F1EA', textBg: '#F4F1EA', text: '#14171A', border: '#C9C2B0' },
+  dark: { iconBg: '#1D2227', iconFg: '#FF6A2A', textBg: '#272D34', text: '#F3F5F6', border: '#3F4750' },
+  light: { iconBg: '#E24600', iconFg: '#F5F4F0', textBg: '#F5F4F0', text: '#141414', border: '#D0CEC7' },
 };
 
 export const BADGE_LABELS: Readonly<Record<BadgeLang, string>> = {

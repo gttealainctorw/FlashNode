@@ -5,8 +5,12 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const out = (name) => fileURLToPath(new URL(`../public/${name}`, import.meta.url));
-const BG = [11, 13, 16];
-const BLUE = [255, 176, 32];
+// Solder-mask palette (src/design/tokens.css, dark theme): mask, chip body, orange accent, ENIG gold pins, silk.
+const BG = [29, 34, 39];
+const BODY = [39, 45, 52];
+const ORANGE = [255, 106, 42];
+const GOLD = [220, 187, 114];
+const SILK = [236, 240, 243];
 
 const bolt = [[17.6, 10.2], [12.2, 17.3], [15.5, 17.3], [14.5, 21.8], [19.9, 14.6], [16.6, 14.6]];
 const pins = [
@@ -40,14 +44,15 @@ function shade(u, v, maskable) {
   let x = u, y = v;
   if (maskable) { x = (u - 16) / 0.68 + 16; y = (v - 16) / 0.68 + 16; }
   let c = null;
-  if (maskable || sdRoundRect(u, v, 16, 16, 16, 16, 7) <= 0) c = [...BG];
+  if (maskable || sdRoundRect(u, v, 16, 16, 16, 16, 6) <= 0) c = [...BG];
   else return null;
   const mix = (col, a) => { c = c.map((k, i) => k * (1 - a) + col[i] * a); };
+  for (const [ax, ay, bx, by] of pins) if (sdSegment(x, y, ax, ay, bx, by) <= 0.8) mix(GOLD, 1);
   const body = sdRoundRect(x, y, 16, 16, 9, 9, 4.5);
-  if (body <= 0) mix(BLUE, 0.18);
-  if (Math.abs(body) <= 0.8) mix(BLUE, 1);
-  for (const [ax, ay, bx, by] of pins) if (sdSegment(x, y, ax, ay, bx, by) <= 0.8) mix(BLUE, 1);
-  if (inPolygon(x, y, bolt)) mix(BLUE, 1);
+  if (body <= 0) mix(BODY, 1);
+  if (Math.abs(body) <= 0.8) mix(ORANGE, 1);
+  if (Math.hypot(x - 10.6, y - 10.6) <= 0.9) mix(SILK, 0.45);
+  if (inPolygon(x, y, bolt)) mix(ORANGE, 1);
   return c;
 }
 

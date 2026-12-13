@@ -16,12 +16,12 @@ describe('badgeSvg', () => {
       expect(svg).toContain(BADGE_PALETTES[theme].text);
       expect(svg).not.toMatch(/<script|<image|href=|url\(http/);
     }
-    expect(badgeSvg({ theme: 'dark' })).toContain('#FFB020');
-    expect(badgeSvg({ theme: 'dark' })).toContain('#0B0D10');
-    expect(badgeSvg({ theme: 'dark' })).toContain('#171C22');
-    expect(badgeSvg({ theme: 'light' })).toContain('#D9480F');
-    expect(badgeSvg({ theme: 'light' })).toContain('#F4F1EA');
-    expect(badgeSvg({ theme: 'light' })).toContain('#14171A');
+    expect(badgeSvg({ theme: 'dark' })).toContain('#FF6A2A');
+    expect(badgeSvg({ theme: 'dark' })).toContain('#1D2227');
+    expect(badgeSvg({ theme: 'dark' })).toContain('#272D34');
+    expect(badgeSvg({ theme: 'light' })).toContain('#E24600');
+    expect(badgeSvg({ theme: 'light' })).toContain('#F5F4F0');
+    expect(badgeSvg({ theme: 'light' })).toContain('#141414');
   });
 
   it('supports English and escapes custom labels', () => {
