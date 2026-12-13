@@ -1,0 +1,310 @@
+/*
+ * Static theme of the code editor (CodeMirror 6). Everything here is a normal same-origin stylesheet, so the strict
+ * CSP needs no exception. CodeMirror's own base theme is mounted in the `codemirror` cascade layer
+ * (src/lib/editor/styleMod.ts), so these unlayered rules always win over it.
+ * Syntax colours pass WCAG AA (4.5:1) on the editor background in both themes (editor.contrast.test.ts).
+ */
+:root,
+:root[data-theme='dark'] {
+  --ed-bg: #0e1115;
+  --ed-gutter: #7d8893;
+  --syn-keyword: #d3a6ff;
+  --syn-string: #9fd480;
+  --syn-number: #f4b86a;
+  --syn-atom: #ff9f70;
+  --syn-comment: #8b96a1;
+  --syn-def: #72b9ff;
+  --syn-type: #5fd4c8;
+  --syn-meta: #ff8e80;
+  --syn-property: #c9d3dc;
+  --syn-operator: #b5c0ca;
+  --syn-invalid: #ff5a4f;
+}
+
+:root[data-theme='light'] {
+  --ed-bg: #ebe7dc;
+  --ed-gutter: #5f6168;
+  --syn-keyword: #6e2fb0;
+  --syn-string: #2b6218;
+  --syn-number: #7f4400;
+  --syn-atom: #93330a;
+  --syn-comment: #555c64;
+  --syn-def: #0f4f99;
+  --syn-type: #08605a;
+  --syn-meta: #9c2f17;
+  --syn-property: #2d3439;
+  --syn-operator: #3a4248;
+  --syn-invalid: #b8231a;
+}
+
+.fn-cm.cm-editor {
+  height: 100%;
+  background: var(--ed-bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.fn-cm.cm-editor.cm-focused {
+  outline: none;
+}
+
+.fn-cm .cm-scroller {
+  font-family: var(--font-mono);
+  line-height: 1.6;
+  overflow: auto;
+}
+
+.fn-cm .cm-content {
+  caret-color: var(--accent);
+  padding: var(--s-2) 0;
+}
+
+/* The base focus ring would draw around the whole text; the editor frame shows focus instead. */
+.fn-cm .cm-content:focus-visible {
+  outline: none;
+}
+
+.fn-cm .cm-cursor,
+.fn-cm .cm-dropCursor {
+  border-left: 2px solid var(--accent);
+}
+
+.fn-cm .cm-gutters {
+  background: var(--ed-bg);
+  color: var(--ed-gutter);
+  border-right: 1px solid var(--border);
+}
+
+.fn-cm .cm-lineNumbers .cm-gutterElement {
+  min-width: 3.5ch;
+  padding: 0 var(--s-2) 0 var(--s-3);
+}
+
+.fn-cm .cm-activeLine {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.fn-cm .cm-activeLineGutter {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+}
+
+.fn-cm .cm-selectionBackground,
+.fn-cm.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.fn-cm .cm-selectionMatch {
+  background: color-mix(in srgb, var(--info) 22%, transparent);
+}
+
+.fn-cm .cm-searchMatch {
+  background: color-mix(in srgb, var(--warn) 25%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--warn) 60%, transparent);
+}
+
+.fn-cm .cm-searchMatch.cm-searchMatch-selected {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.fn-cm.cm-focused .cm-matchingBracket {
+  background: color-mix(in srgb, var(--ok) 22%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--ok) 55%, transparent);
+}
+
+.fn-cm.cm-focused .cm-nonmatchingBracket {
+  background: color-mix(in srgb, var(--err) 25%, transparent);
+}
+
+.fn-cm .cm-foldPlaceholder {
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+  padding: 0 var(--s-1);
+  border-radius: var(--r-1);
+}
+
+.fn-cm .cm-foldGutter .cm-gutterElement {
+  padding: 0 var(--s-1);
+  cursor: pointer;
+}
+
+/* --- panels (search, go to line) */
+.fn-cm .cm-panels {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.fn-cm .cm-panels.cm-panels-top {
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.fn-cm .cm-panels.cm-panels-bottom {
+  border-top: 1px solid var(--border-strong);
+}
+
+.fn-cm .cm-panel {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  padding: var(--s-2) var(--s-3);
+}
+
+.fn-cm .cm-panel input[type='text'],
+.fn-cm .cm-panel .cm-textfield {
+  padding: 2px var(--s-2);
+  border: 1px solid var(--control-border);
+  border-radius: var(--r-1);
+  background: var(--ed-bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.fn-cm .cm-panel .cm-textfield:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+.fn-cm .cm-panel .cm-button {
+  padding: 2px var(--s-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-1);
+  background: var(--surface-1);
+  background-image: none;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+}
+
+.fn-cm .cm-panel .cm-button:hover {
+  border-color: var(--accent);
+}
+
+.fn-cm .cm-panel label {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.fn-cm .cm-panel button[name='close'] {
+  color: var(--text-2);
+  font-size: 18px;
+  padding: 0 var(--s-1);
+}
+
+/* --- tooltips (autocompletion, lint) */
+.fn-cm .cm-tooltip {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-1);
+  box-shadow: var(--shadow-2);
+}
+
+.fn-cm .cm-tooltip.cm-tooltip-autocomplete > ul {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  max-height: 16em;
+}
+
+.fn-cm .cm-tooltip.cm-tooltip-autocomplete > ul > li {
+  padding: 2px var(--s-2);
+}
+
+.fn-cm .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface-2));
+  color: var(--text);
+}
+
+.fn-cm .cm-completionDetail {
+  color: var(--text-2);
+  font-style: normal;
+  margin-left: var(--s-2);
+}
+
+.fn-cm .cm-completionMatchedText {
+  text-decoration: none;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.fn-cm .cm-completionIcon {
+  opacity: 0.85;
+  color: var(--text-2);
+}
+
+.fn-cm .cm-tooltip-lint {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+}
+
+.fn-cm .cm-diagnostic-error {
+  border-left: 3px solid var(--err);
+}
+
+.fn-cm .cm-lintRange-error {
+  background-image: none;
+  text-decoration: underline wavy var(--err);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+
+/* --- syntax (classHighlighter's tok-* classes) */
+.fn-cm .tok-keyword,
+.fn-cm .tok-modifier {
+  color: var(--syn-keyword);
+}
+.fn-cm .tok-string,
+.fn-cm .tok-string2,
+.fn-cm .tok-inserted {
+  color: var(--syn-string);
+}
+.fn-cm .tok-number,
+.fn-cm .tok-literal {
+  color: var(--syn-number);
+}
+.fn-cm .tok-bool,
+.fn-cm .tok-atom,
+.fn-cm .tok-labelName {
+  color: var(--syn-atom);
+}
+.fn-cm .tok-comment {
+  color: var(--syn-comment);
+  font-style: italic;
+}
+.fn-cm .tok-definition,
+.fn-cm .tok-variableName2 {
+  color: var(--syn-def);
+}
+.fn-cm .tok-typeName,
+.fn-cm .tok-className,
+.fn-cm .tok-namespace {
+  color: var(--syn-type);
+}
+.fn-cm .tok-macroName,
+.fn-cm .tok-meta {
+  color: var(--syn-meta);
+}
+.fn-cm .tok-propertyName {
+  color: var(--syn-property);
+}
+.fn-cm .tok-operator,
+.fn-cm .tok-punctuation {
+  color: var(--syn-operator);
+}
+.fn-cm .tok-invalid,
+.fn-cm .tok-deleted {
+  color: var(--syn-invalid);
+}
+.fn-cm .tok-link,
+.fn-cm .tok-url {
+  color: var(--syn-def);
+  text-decoration: underline;
+}
+.fn-cm .tok-heading,
+.fn-cm .tok-strong {
+  font-weight: 600;
+}
+.fn-cm .tok-emphasis {
+  font-style: italic;
+}

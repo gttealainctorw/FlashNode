@@ -6,7 +6,7 @@
  *   Called by the incoming-link handler (`?repo=`, agent E) and by any "open in Project" action.
  * - `projectRequest.spec` / `projectRequest.seq`: the Project panel reacts to `seq` changes and consumes `spec`.
  *
- * Everything else here is the panel's own logic: loading a source (GitHub / ZIP / folder / pasted code / demo),
+ * Everything else here is the panel's own logic: loading a source (GitHub / ZIP / folder / the code editor / demo),
  * the deterministic plan (`lib/repo`), downloading and validating firmware parts, handing them to the Flash tab and
  * uploading MicroPython files. The panel components stay thin and read `proj`.
  */
@@ -25,7 +25,6 @@ import {
   materializeUploads,
   planProject,
   snapshotFromFiles,
-  snapshotFromPaste,
   snapshotFromZip,
   specToUrl,
   type ConfigTarget,
@@ -34,6 +33,7 @@ import {
   type SkippedEntry,
 } from '../lib/repo';
 import { demoMicroPython, demoRelease, type DemoKind } from '../lib/repo/demo';
+import { hasContent, snapshotFromWorkspace, type WorkspaceData } from '../lib/editor/workspace';
 import { getGithubToken } from './ai.svelte';
 import { fw, recomputePlan, setSource, type Problem } from './flash.svelte';
 import { i18n } from './i18n.svelte';
@@ -62,7 +62,7 @@ export function takeRequest(): string | undefined {
 
 /* ------------------------------------------------------------------------ types */
 
-export type SourceKind = 'github' | 'zip' | 'folder' | 'paste';
+export type SourceKind = 'github' | 'zip' | 'folder' | 'editor';
 export type Phase = 'idle' | 'loading' | 'ready' | 'error';
 export type PsramChoice = 'unknown' | 'none' | 'quad' | 'octal';
 
@@ -97,7 +97,6 @@ export interface UploadOutcome {
 class ProjectStore {
   source = $state<SourceKind>('github');
   url = $state('');
-  paste = $state('');
 
   phase = $state<Phase>('idle');
   /** i18n key of what is happening while `phase === 'loading'`. */
@@ -181,7 +180,6 @@ function encodeText(path: string, content: string): RepoFile {
   return { path, size: bytes.length, text: content, load: async () => bytes };
 }
 
-const MAX_PASTE = 512 * 1024;
 const MAX_ZIP = 80 * 1024 * 1024;
 
 /* ---------------------------------------------------------------------- loading */
@@ -269,11 +267,14 @@ export async function loadFolder(files: FileList | readonly File[]): Promise<voi
   }
 }
 
-export function loadPaste(code: string): void {
-  const { seq } = begin('project.stage.paste');
+/** Project > Editor: the editor's files go through the same snapshot rules as a folder or a ZIP. */
+export async function loadWorkspace(ws: WorkspaceData): Promise<void> {
+  if (!hasContent(ws)) return;
+  const { seq } = begin('project.stage.editor');
   try {
-    if (code.length > MAX_PASTE) throw new RepoError('too_large', 'pasted code too large', { max: MAX_PASTE });
-    adopt(snapshotFromPaste(code), 'pegado', []);
+    const r = await snapshotFromWorkspace(ws);
+    if (seq !== loadSeq) return;
+    adopt(r.snapshot, 'Editor', r.skipped);
   } catch (e) {
     fail(e, seq);
   }

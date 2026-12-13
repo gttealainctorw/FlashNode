@@ -393,7 +393,12 @@ The version comes from `version.json` only. Neither test suite needs hardware: t
 synthetic images, fake servers and simulated boards.
 
 <details>
-<summary><b>What's new in 3.0 and 2.0</b></summary>
+<summary><b>What's new in 3.1, 3.0 and 2.0</b></summary>
+
+**3.1**
+- Project tab: the code box becomes an editor in the style of VS Code, with explorer, tabs, syntax highlighting,
+  autocompletion, Python problems, status bar and the usual shortcuts. A loaded project can be opened in it and
+  analysed again; the Files tab uses the same editor.
 
 **3.0**
 - FlashNode Web rebuilt in Svelte 5 and TypeScript, with a 3D board stage and the graphite and datasheet themes.

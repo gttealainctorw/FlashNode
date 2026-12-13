@@ -1,3 +1,61 @@
+# FlashNode 3.1.0
+
+The code box in *Proyecto* becomes a code editor in the style of VS Code. Web
+only: the desktop app is unchanged and stays at 3.0.0.
+
+## Highlights
+
+* **Editor** (was *Pegar*): explorer with folders, new file (`lib/sensor.py`
+  creates the folder), rename with `F2`, delete with `Supr` and confirmation,
+  open files from the computer or drop them in; tabs; problems panel; status
+  bar (line and column, selection, cursors, language, indentation, encoding,
+  size, files, draft state); MicroPython and Arduino templates that use no pins;
+  maximise.
+* **CodeMirror 6**, loaded only when an editor is shown (a separate ~195 KB
+  gzip chunk, also cached for offline use). Syntax highlighting for Python and
+  C/C++, line numbers, folding, bracket matching and auto-closing, multiple
+  cursors, search and replace, autocompletion with MicroPython and Arduino API
+  names, and the VS Code shortcuts (`Ctrl+F`, `Ctrl+H`, `Ctrl+G`, `Ctrl+D`,
+  `Ctrl+/`, `Alt+↑/↓`, `Shift+Alt+↑/↓`, `Ctrl+Shift+K`, `Ctrl+Space`, `Ctrl+S`).
+* **Python problems** in the gutter and the panel: unclosed brackets are marked
+  on the bracket that opens them, plus brackets that close nothing and other
+  syntax errors. C/C++ is highlighted only (Arduino macros would give false
+  errors).
+* Pasting works as before: an Arduino sketch pasted into the empty editor
+  becomes `sketch/sketch.ino`, MicroPython stays `main.py`. *Analizar* builds
+  the same deterministic plan as a folder or a ZIP, now with several files.
+* **Editar en el editor**: a project loaded from GitHub, a ZIP or a folder opens
+  in the editor (text files only) to retouch it and analyse it again. It asks
+  before replacing code already in the editor.
+* *Archivos* uses the same editor for files on the board; `Ctrl+S` saves to the
+  board with the verified write.
+* The draft is kept in this browser and restored on return. A status-bar switch
+  keeps it in **this tab only** (`sessionStorage`) for shared computers, since
+  code often holds Wi-Fi passwords.
+
+## Security
+
+* The strict CSP is unchanged (`style-src 'self'`, no `unsafe-inline`).
+  CodeMirror's style library would insert a `<style>` tag; a Vite alias swaps it
+  for a version that mounts the same rules in a constructable stylesheet inside
+  a `codemirror` cascade layer. Checked in the browser with the production
+  headers: no CSP violations.
+* The editor sends code nowhere: the only request is the editor chunk itself,
+  from the same origin.
+* Draft contents are validated on restore (safe paths, size and file limits).
+
+## Tests
+
+1424 web tests (115 new), typecheck clean, offline build, 342 desktop tests.
+Browser checks with the production CSP are listed in
+`docs/PRUEBAS_FlashNode_3.1.md`.
+
+## Not verified
+
+Auto-closing brackets while typing (the browser automation inserts text without
+key events; the extension is the stock one), Safari, and real-board saves from
+*Archivos* (checked against the demo board).
+
 # FlashNode 3.0.0
 
 FlashNode Web becomes the main product: rebuilt, published at

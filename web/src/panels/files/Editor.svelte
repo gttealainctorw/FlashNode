@@ -1,9 +1,11 @@
 <script lang="ts">
-  /** Text editor in a modal: a monospace textarea, save = writeFile (verified), Ctrl+S, discard confirmation. */
+  /** Code editor in a modal (the same VS Code-like editor as Project > Editor): save = writeFile (verified), Ctrl+S, discard confirmation. */
   import Button from '../../design/Button.svelte';
   import Dialog from '../../design/Dialog.svelte';
   import Icon from '../../design/Icon.svelte';
+  import { languageOf } from '../../lib/editor/languages';
   import { formatBytes } from '../../lib/offsets';
+  import CodeEditor from '../editor/CodeEditor.svelte';
   import { t } from '../../state/i18n.svelte';
   import type { FilesModel } from './filesModel.svelte';
   import { dialogs } from './dialogs.svelte';
@@ -38,11 +40,8 @@
     model.closeEditor();
   }
 
-  function onkeydown(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      void model.saveEditor();
-    }
+  function onchange(_path: string, text: string): void {
+    if (model.editor) model.editor.text = text;
   }
 
   async function saveAndRun(): Promise<void> {
@@ -59,18 +58,17 @@
       {#if model.problem}
         <p class="err" role="alert"><Icon name="alert" size={16} /> {t(model.problem.key, model.problem.params)}</p>
       {/if}
-      <label class="sr-only" for="mpy-editor">{t('mpy.editor.label', { name: ed.path })}</label>
-      <textarea
-        id="mpy-editor"
-        class="area mono"
-        bind:value={ed.text}
-        spellcheck={false}
-        autocapitalize="off"
-        autocomplete="off"
-        wrap="off"
-        {onkeydown}
-        disabled={ed.saving}
-      ></textarea>
+      <div class="area">
+        <CodeEditor
+          path={ed.path}
+          text={ed.text}
+          lang={languageOf(ed.path)}
+          label={t('mpy.editor.label', { name: ed.path })}
+          readOnly={ed.saving}
+          {onchange}
+          onsave={() => void model.saveEditor()}
+        />
+      </div>
       <p class="meta mono tnum" aria-live="polite">
         {formatBytes(bytes)}{dirty ? ` · ${t('mpy.editor.unsaved')}` : ` · ${t('mpy.editor.saved')}`}
       </p>
@@ -92,20 +90,11 @@
     gap: var(--s-2);
   }
   .area {
-    width: 100%;
-    min-height: min(52vh, 480px);
-    padding: var(--s-3);
+    height: min(60vh, 560px);
+    min-height: 240px;
     border: 1px solid var(--control-border);
     border-radius: var(--r-1);
-    background: var(--surface-sunken);
-    box-shadow: var(--shadow-inset);
-    color: var(--text);
-    font-size: 13px;
-    line-height: 1.5;
-    tab-size: 4;
-    resize: vertical;
-    white-space: pre;
-    overflow: auto;
+    overflow: hidden;
   }
   .meta {
     font-size: var(--fs-sm);

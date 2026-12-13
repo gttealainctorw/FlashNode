@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** Step 1: where the project comes from (GitHub URL, ZIP, folder, pasted code) plus examples and the offline demo. */
+  /** Step 1: where the project comes from (GitHub URL, ZIP, folder, the code editor) plus examples and the offline demo. */
   import Button from '../../design/Button.svelte';
   import Card from '../../design/Card.svelte';
   import Field from '../../design/Field.svelte';
@@ -10,7 +10,12 @@
   import type { SegmentOption } from '../../design/types';
   import { REPO_EXAMPLES } from '../../lib/repo';
   import { i18n, t } from '../../state/i18n.svelte';
-  import { cancelLoad, loadDemo, loadFolder, loadGithub, loadPaste, loadZip, proj, type SourceKind } from '../../state/project.svelte';
+  import { hasContent } from '../../lib/editor/workspace';
+  import { editor, openSnapshot } from '../../state/editor.svelte';
+  import DialogHost from '../files/DialogHost.svelte';
+  import { dialogs } from '../files/dialogs.svelte';
+  import { cancelLoad, loadDemo, loadFolder, loadGithub, loadZip, proj, type SourceKind } from '../../state/project.svelte';
+  import Workspace from '../editor/Workspace.svelte';
   import { hrefFor } from '../../state/router.svelte';
   import { board } from '../../state/sessions.svelte';
   import { problemMsg } from './format';
@@ -25,7 +30,7 @@
     { value: 'github', label: t('project.source.github'), icon: 'repo' },
     { value: 'zip', label: t('project.source.zip'), icon: 'download' },
     { value: 'folder', label: t('project.source.folder'), icon: 'files' },
-    { value: 'paste', label: t('project.source.paste'), icon: 'edit' },
+    { value: 'editor', label: t('project.source.editor'), icon: 'edit' },
   ]);
   const resetTime = $derived(proj.rate?.resetAt !== undefined ? new Date(proj.rate.resetAt).toLocaleTimeString(i18n.lang, { hour: '2-digit', minute: '2-digit' }) : undefined);
 
@@ -48,6 +53,35 @@
   }
 
   const exampleLabel = (id: string): string => t(`project.example.${id}`);
+
+  // "Edit in the editor": a project loaded from GitHub / ZIP / folder / a demo, opened as text files.
+  const canEdit = $derived(proj.snapshot !== undefined && proj.snapshot.source.type !== 'paste' && !loading);
+  let opened = $state<{ files: number; skipped: number } | undefined>(undefined);
+
+  // A message about the previous project would be stale once another one is loaded.
+  $effect(() => {
+    void proj.snapshot;
+    opened = undefined;
+  });
+
+  async function editInEditor(): Promise<void> {
+    const snapshot = proj.snapshot;
+    if (!snapshot) return;
+    // Never drop the user's own code silently: the editor holds one workspace.
+    if (hasContent(editor.ws)) {
+      const ok = await dialogs.confirm({
+        title: t('project.open_in_editor.replace_title'),
+        body: t('project.open_in_editor.replace_body'),
+        items: editor.ws.files.map((f) => f.path).slice(0, 12),
+        confirmLabel: t('project.open_in_editor'),
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    const result = await openSnapshot(snapshot);
+    opened = result;
+    if (result.files > 0) proj.source = 'editor';
+  }
 </script>
 
 <Card eyebrow={t('project.source.eyebrow')} title={t('project.source.title')}>
@@ -121,14 +155,20 @@
         />
       </div>
     {:else}
-      <div class="pastewrap">
-        <label class="label" for="project-paste">{t('project.paste.label')}</label>
-        <textarea id="project-paste" class="paste mono" rows="8" spellcheck="false" placeholder={t('project.paste.placeholder')} bind:value={proj.paste} disabled={loading}></textarea>
-        <div class="row">
-          <Button variant="primary" icon="search" disabled={loading || !proj.paste.trim()} onclick={() => loadPaste(proj.paste)}>{t('project.analyze')}</Button>
-          <span class="muted">{t('project.paste.hint')}</span>
-        </div>
+      <Workspace />
+    {/if}
+
+    {#if canEdit}
+      <div class="row">
+        <Button size="sm" icon="edit" onclick={() => void editInEditor()}>{t('project.open_in_editor')}</Button>
       </div>
+    {/if}
+    {#if opened && opened.files > 0 && proj.source === 'editor'}
+      <p class="muted" role="status">
+        {t('project.open_in_editor.done', { n: opened.files })}{opened.skipped > 0 ? ' ' + t('project.open_in_editor.skipped', { n: opened.skipped }) : ''}
+      </p>
+    {:else if opened && opened.files === 0 && canEdit}
+      <p class="muted" role="status">{t('project.open_in_editor.none')}</p>
     {/if}
 
     {#if loading}
@@ -177,6 +217,8 @@
   </div>
 </Card>
 
+<DialogHost />
+
 <style>
   .src {
     display: flex;
@@ -217,23 +259,6 @@
   .drop.over {
     border-color: var(--accent);
     background: color-mix(in srgb, var(--accent) 6%, var(--surface-sunken));
-  }
-  .pastewrap {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
-  }
-  .paste {
-    width: 100%;
-    padding: var(--s-3);
-    border: 1px solid var(--control-border);
-    border-radius: var(--r-1);
-    background: var(--surface-sunken);
-    box-shadow: var(--shadow-inset);
-    color: var(--text);
-    font-size: var(--fs-sm);
-    resize: vertical;
-    min-height: 120px;
   }
   .row {
     display: flex;

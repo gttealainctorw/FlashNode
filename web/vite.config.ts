@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { svelteTesting } from '@testing-library/svelte/vite';
 import { defineConfig, type Plugin } from 'vitest/config';
@@ -75,8 +76,21 @@ function previewHeaders(): Record<string, string> {
   return headers;
 }
 
+/**
+ * CodeMirror's `style-mod` mounts its base theme in a `<style>` tag, which the strict CSP blocks. The bare import is
+ * redirected to a drop-in that uses a constructable stylesheet (src/lib/editor/styleMod.ts), which in turn reaches the
+ * original module through `style-mod-upstream`.
+ */
+const STYLE_MOD_UPSTREAM = fileURLToPath(new URL('./node_modules/style-mod/src/style-mod.js', import.meta.url));
+if (!existsSync(STYLE_MOD_UPSTREAM)) throw new Error('style-mod not found: run npm install');
+const styleModAlias = [
+  { find: /^style-mod$/, replacement: fileURLToPath(new URL('./src/lib/editor/styleMod.ts', import.meta.url)) },
+  { find: /^style-mod-upstream$/, replacement: STYLE_MOD_UPSTREAM },
+];
+
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  resolve: { alias: styleModAlias },
   plugins: [svelte(), svelteTesting(), serviceWorkerPlugin()],
   build: {
     target: 'es2022',

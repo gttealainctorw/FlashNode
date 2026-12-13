@@ -401,7 +401,12 @@ La versión sale solo de `version.json`. Ninguna de las dos suites necesita hard
 esptool, imágenes sintéticas, servidores falsos y placas simuladas.
 
 <details>
-<summary><b>Novedades de la 3.0 y la 2.0</b></summary>
+<summary><b>Novedades de la 3.1, la 3.0 y la 2.0</b></summary>
+
+**3.1**
+- Pestaña Proyecto: el cuadro de código se vuelve un editor al estilo de VS Code, con explorador, pestañas, resaltado,
+  autocompletado, problemas de Python, barra de estado y los atajos de siempre. Un proyecto cargado se puede abrir ahí
+  y volver a analizar; la pestaña Archivos usa el mismo editor.
 
 **3.0**
 - FlashNode Web rehecha en Svelte 5 y TypeScript, con una placa 3D y los temas grafito y hoja técnica.
