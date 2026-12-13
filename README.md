@@ -254,18 +254,18 @@ features were tested with automated tests and simulated boards, so **reports fro
 | Version | How to get it |
 |---|---|
 | **Web** | Open **<https://flashnode.pages.dev>** in desktop Chrome, Edge or Opera. Nothing to install. |
-| **Windows** | [`FlashNode_Setup_3.0.0.exe`](https://github.com/gttealainctorw/FlashNode/releases/latest) from the latest release, with `SHA256SUMS.txt` to verify it. |
+| **Windows** | [`FlashNode_Setup_3.2.0.exe`](https://github.com/gttealainctorw/FlashNode/releases/latest) from the latest release, with `SHA256SUMS.txt` to verify it. |
 
 Check the installer in PowerShell before running it:
 
 ```powershell
-Get-FileHash .\FlashNode_Setup_3.0.0.exe -Algorithm SHA256
+Get-FileHash .\FlashNode_Setup_3.2.0.exe -Algorithm SHA256
 ```
 
 <details>
 <summary><b>Installing the Windows app</b></summary>
 
-1. Download `FlashNode_Setup_3.0.0.exe` from the [latest release](https://github.com/gttealainctorw/FlashNode/releases/latest).
+1. Download `FlashNode_Setup_3.2.0.exe` from the [latest release](https://github.com/gttealainctorw/FlashNode/releases/latest).
 2. Run it. By default it installs for the current user only, so **no administrator rights are needed**; administrators
    can choose *Install for all users*.
 3. Follow the wizard (optionally tick *Create a desktop shortcut*) and launch **FlashNode** from the Start menu.
@@ -449,7 +449,9 @@ Suggestions, bug reports, results from other boards and collaboration proposals 
 - The keyless AI tier shares one daily Workers AI allowance and allows 40 requests per IP per day; for regular use, add
   your own free key.
 - The executable and installer are not signed (SmartScreen warning on first run).
-- The optional update check of the desktop app is off until a manifest URL is set in `app/config.py`.
+- The desktop app only tells you about updates (from 3.2.0 on): it reads `version.json` on GitHub at start-up and
+  links to the release page; it never downloads or installs anything by itself. Set `FLASHNODE_UPDATE_URL` to an empty
+  value to turn the check off. Versions up to 3.0.0 never check, so get 3.2.0 by hand once.
 - The desktop app is Windows only. FlashNode Web needs desktop Chrome, Edge or Opera (Web Serial); Firefox, Safari and
   mobile browsers cannot flash.
 

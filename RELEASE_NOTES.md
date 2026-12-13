@@ -1,7 +1,36 @@
-# FlashNode 3.2.0
+# FlashNode 3.2.0 (desktop)
 
-Web only. A new look built on the printed circuit board itself; the desktop app
-is unchanged.
+The Windows app catches up with the 3.2.0 look of FlashNode Web and starts
+telling you about new versions. It goes from 3.0.0 to 3.2.0 so both share a
+number.
+
+* **Same design system as the web**: palette "máscara" in both themes (orange
+  to act, gold for correct and verified, coral for errors, no traffic-light
+  green), Instrument Sans and Geist Mono at regular weight, keycap buttons,
+  silkscreen badges and notices, segmented progress meter, pin-1 mark on device
+  rows instead of a coloured stripe.
+* **Connection**: a USB plug with TX/RX lights in the top bar. RX glows while
+  boards are linked; TX and RX alternate while flashing; coral on error. They
+  stay lit instead of blinking when Windows animation effects are off.
+* **Verified**: a gold seal next to *SHA-256 pinned*.
+* **Readouts**: the detected chip and the overall percentage in the dot-matrix
+  face of the logo.
+* **Board illustration**: matte black solder mask with gold pads and LEDs in
+  the new signal colours.
+* **Fonts actually load**: the fonts are now bundled as TrueType. Qt's Windows
+  font engine ignores WOFF, so the IBM Plex files of 3.0.0 never loaded in the
+  installed app and it fell back to Segoe UI.
+* **Update notice**: at start-up the app reads `version.json` on GitHub; when a
+  newer version exists the status bar shows *Update available*, which opens the
+  release page. Nothing is downloaded or installed automatically, and
+  `FLASHNODE_UPDATE_URL` set to an empty value turns the check off. 3.0.0 never
+  checked, so this version has to be installed by hand once.
+
+Tests: 349 desktop.
+
+# FlashNode 3.2.0 (web)
+
+A new look built on the printed circuit board itself.
 
 * **Palette "máscara"**: a carbon-grey dark theme that is easier to read and a
   warm light one. Three signal colours, one job each: orange to act, gold (the

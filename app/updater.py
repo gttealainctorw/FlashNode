@@ -1,9 +1,10 @@
 """Optional update check against a remote JSON manifest ({"version": "x.y.z"}).
 
-The manifest URL comes from ``app.config.UPDATE_MANIFEST_URL`` (or the
-FLASHNODE_UPDATE_URL environment variable). When it is empty the check is
-disabled. Nothing is ever downloaded or executed: the user is only told that a
-newer version exists.
+The manifest URL comes from ``app.config.UPDATE_MANIFEST_URL``: version.json on
+the main branch of the GitHub repository, unless the FLASHNODE_UPDATE_URL
+environment variable says otherwise (empty disables the check). Nothing is ever
+downloaded or executed: the user is told that a newer version exists and gets a
+link to the release page.
 """
 
 import json

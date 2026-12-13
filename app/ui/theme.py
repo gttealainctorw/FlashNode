@@ -462,6 +462,8 @@ LinkButton:hover {{ background: transparent; border: none; color: {c.PRIMARY}; }
 LinkButton:pressed {{ background: transparent; border: none; color: {c.PRIMARY_ACTIVE}; }}
 LinkButton:focus {{ background: transparent; border: none; color: {c.PRIMARY}; text-decoration: underline; }}
 LinkButton:disabled {{ background: transparent; border: none; color: {c.TEXT_DISABLED}; }}
+LinkButton#updateLink {{ color: {c.PRIMARY}; font-family: {mono}; font-size: {t.CAPTION}px; text-decoration: underline; }}
+LinkButton#updateLink:hover {{ color: {c.PRIMARY_HOVER}; }}
 
 /* ============================================================ */
 /* Badges & status                                               */

@@ -14,8 +14,13 @@ FLASH_MAX_PARALLEL = 3             # devices flashed concurrently
 # Console
 CONSOLE_MAX_LINES = 5000           # bounded log buffer (oldest lines are dropped)
 
-# Updates. Set to the raw URL of a JSON document like {"version": "1.2.0"}.
-# Empty (the default) disables the check. Can also be provided at runtime through
-# the FLASHNODE_UPDATE_URL environment variable. Only https:// URLs are accepted.
-UPDATE_MANIFEST_URL = os.environ.get("FLASHNODE_UPDATE_URL", "")
+# Updates. The app reads a JSON document like {"version": "1.2.0"} (version.json on the
+# main branch) and, when it names a newer version, offers a link to the latest release.
+# Nothing is downloaded or installed automatically. Set the FLASHNODE_UPDATE_URL
+# environment variable to another https:// URL, or to an empty value to turn the
+# check off. Only https:// URLs are accepted.
+GITHUB_REPO = "gttealainctorw/FlashNode"
+DEFAULT_UPDATE_MANIFEST_URL = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/version.json"
+RELEASES_URL = f"https://github.com/{GITHUB_REPO}/releases/latest"
+UPDATE_MANIFEST_URL = os.environ.get("FLASHNODE_UPDATE_URL", DEFAULT_UPDATE_MANIFEST_URL)
 UPDATE_TIMEOUT_S = 5

@@ -12,6 +12,8 @@ if str(ROOT) not in sys.path:
 
 # Qt tests never need a display
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# ...nor the network: the update check stays off unless a test turns it on
+os.environ.setdefault("FLASHNODE_UPDATE_URL", "")
 
 
 def fixture(name: str) -> str:

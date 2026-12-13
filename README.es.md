@@ -259,18 +259,18 @@ que **los resultados con hardware real son muy bienvenidos**.
 | Versión | Cómo obtenerla |
 |---|---|
 | **Web** | Abre **<https://flashnode.pages.dev>** en Chrome, Edge u Opera de escritorio. No hay nada que instalar. |
-| **Windows** | [`FlashNode_Setup_3.0.0.exe`](https://github.com/gttealainctorw/FlashNode/releases/latest) en la última release, con `SHA256SUMS.txt` para verificarlo. |
+| **Windows** | [`FlashNode_Setup_3.2.0.exe`](https://github.com/gttealainctorw/FlashNode/releases/latest) en la última release, con `SHA256SUMS.txt` para verificarlo. |
 
 Comprueba el instalador en PowerShell antes de abrirlo:
 
 ```powershell
-Get-FileHash .\FlashNode_Setup_3.0.0.exe -Algorithm SHA256
+Get-FileHash .\FlashNode_Setup_3.2.0.exe -Algorithm SHA256
 ```
 
 <details>
 <summary><b>Instalar la app de Windows</b></summary>
 
-1. Descarga `FlashNode_Setup_3.0.0.exe` de la [última release](https://github.com/gttealainctorw/FlashNode/releases/latest).
+1. Descarga `FlashNode_Setup_3.2.0.exe` de la [última release](https://github.com/gttealainctorw/FlashNode/releases/latest).
 2. Ábrelo. Por defecto se instala solo para tu usuario, así que **no necesitas permisos de administrador**; un
    administrador puede elegir *Instalar para todos los usuarios*.
 3. Sigue el asistente (si quieres, marca *Crear un acceso directo en el escritorio*) y abre **FlashNode** desde el menú
@@ -458,7 +458,9 @@ Sugerencias, reportes de errores, resultados con otras placas y propuestas de co
 - El nivel de IA sin clave comparte un cupo diario de Workers AI y permite 40 consultas por IP al día; para usarlo
   seguido, agrega tu propia clave gratis.
 - El ejecutable y el instalador no están firmados (aviso de SmartScreen la primera vez).
-- La búsqueda de actualizaciones de la app de escritorio está apagada hasta configurar una URL en `app/config.py`.
+- La app de escritorio solo avisa de las actualizaciones (desde la 3.2.0): al abrirse lee `version.json` en GitHub y
+  enlaza a la página de la release; nunca descarga ni instala nada por su cuenta. Pon `FLASHNODE_UPDATE_URL` vacía para
+  apagar la comprobación. Las versiones hasta la 3.0.0 no buscan actualizaciones: baja la 3.2.0 a mano una vez.
 - La app de escritorio es solo para Windows. FlashNode Web necesita Chrome, Edge u Opera de escritorio (Web Serial);
   Firefox, Safari y los navegadores de teléfono no pueden grabar.
 

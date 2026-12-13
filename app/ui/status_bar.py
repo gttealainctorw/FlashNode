@@ -1,8 +1,12 @@
 """Bottom status bar: current activity on the left, versions on the right."""
 
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel
 
-from app.ui.components import Badge, DotMatrixLabel, ProgressBar, StatusDot
+from app.config import RELEASES_URL
+
+from app.ui.components import DotMatrixLabel, LinkButton, ProgressBar, StatusDot
 from app.ui.theme import Sizes, Spacing
 
 
@@ -25,7 +29,11 @@ class StatusBar(QFrame):
         self.progress_label = DotMatrixLabel("", height=9, tone="accent", unlit=False)
         self.progress_label.setVisible(False)
 
-        self.update_badge = Badge("", "primary")
+        # "Update available": opens the latest release in the browser; nothing is downloaded by the app
+        self.update_badge = LinkButton("")
+        self.update_badge.setObjectName("updateLink")
+        self.update_badge.setToolTip("Open the download page of the new version")
+        self.update_badge.clicked.connect(self.open_release_page)
         self.update_badge.setVisible(False)
 
         self.versions = QLabel("")
@@ -61,6 +69,10 @@ class StatusBar(QFrame):
             parts.append(firmware_label)
         parts.append(f"FlashNode v{app_version}")
         self.versions.setText("  ·  ".join(parts))
+
+    @staticmethod
+    def open_release_page() -> None:
+        QDesktopServices.openUrl(QUrl(RELEASES_URL))
 
     def set_update_available(self, version: str | None) -> None:
         self.update_badge.setVisible(bool(version))

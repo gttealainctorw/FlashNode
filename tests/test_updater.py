@@ -74,6 +74,30 @@ class CheckUpdateTest(unittest.TestCase):
             self.assertEqual(updater.check_update("http://example.invalid/v.json"), (False, None))
             get.assert_not_called()
 
+    def test_default_manifest_is_version_json_on_main_over_https(self):
+        from app import config
+        self.assertEqual(config.DEFAULT_UPDATE_MANIFEST_URL,
+                         "https://raw.githubusercontent.com/gttealainctorw/FlashNode/main/version.json")
+        self.assertEqual(config.RELEASES_URL, "https://github.com/gttealainctorw/FlashNode/releases/latest")
+        self.assertEqual(config.UPDATE_MANIFEST_URL, "", "tests run with the check turned off (tests/helpers.py)")
+
+    def test_update_notice_links_to_the_release_page(self):
+        from tests.helpers import qapp
+        from app.ui.status_bar import StatusBar
+        qapp()
+        bar = StatusBar()
+        self.addCleanup(bar.deleteLater)
+        self.assertFalse(bar.update_badge.isVisibleTo(bar))
+        bar.set_update_available("3.3.0")
+        self.assertTrue(bar.update_badge.isVisibleTo(bar))
+        self.assertEqual(bar.update_badge.text(), "Update available: v3.3.0")
+        with mock.patch("app.ui.status_bar.QDesktopServices.openUrl") as open_url:
+            bar.update_badge.click()
+        open_url.assert_called_once()
+        self.assertEqual(open_url.call_args[0][0].toString(), "https://github.com/gttealainctorw/FlashNode/releases/latest")
+        bar.set_update_available(None)
+        self.assertFalse(bar.update_badge.isVisibleTo(bar))
+
     def test_local_version_reads_bundled_file(self):
         self.assertIsNotNone(updater.parse_version(updater.get_local_version()))
 
