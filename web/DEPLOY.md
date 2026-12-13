@@ -34,7 +34,7 @@ SHA-256. Cosas a saber:
   lista las imágenes presentes y la web muestra las demás como «No incluida en esta
   versión: usa Firmware propio».
 
-## Ruta 1: integración con Git (recomendada)
+## Ruta 1: integración con Git (para un proyecto nuevo)
 
 1. Sube el repositorio a GitHub (o GitLab).
 2. En el panel de Cloudflare: **Workers & Pages → Create → Pages → Connect to Git** y
@@ -71,6 +71,43 @@ Para probar antes de publicar en producción, despliega a una rama de vista prev
 (queda en `https://preview.flashnode.pages.dev`).
 Si no tienes red o no quieres descargar el firmware, usa `npm run build:offline`
 (el catálogo saldrá vacío y solo funcionará «Firmware propio»).
+
+## Ruta 3: GitHub Actions (la que usa flashnode.pages.dev)
+
+El proyecto `flashnode` se creó con subida directa (Ruta 2), y Cloudflare no deja conectar
+a Git un proyecto así. Para que cada cambio en GitHub llegue a la web sin cambiar de
+dirección, el workflow `.github/workflows/deploy-web.yml` hace la Ruta 2 en GitHub:
+
+* Se ejecuta en cada `git push` a `main` que cambie algo en `web/` (o el propio workflow), y
+  a mano desde **Actions → Publicar web → Run workflow**.
+* Pasos: `npm ci`, `npm test`, `npm run build` (descarga y verifica el firmware, chequeo de
+  tipos) y `wrangler pages deploy dist --project-name flashnode --branch main`. Si una
+  prueba o el build fallan, no se publica nada y el sitio sigue con la versión anterior.
+* Solo un despliegue a la vez; si llegan dos pushes seguidos, el segundo espera.
+
+Configuración (una sola vez):
+
+1. En el panel de Cloudflare: **My Profile → API Tokens → Create Token → Custom token**.
+   * Permiso: **Account → Cloudflare Pages → Edit**.
+   * Account Resources: solo tu cuenta.
+   * Crea el token y cópialo (Cloudflare lo muestra una sola vez).
+2. Copia el **Account ID** (aparece en *Workers & Pages*, columna derecha, o en la URL del
+   panel: `dash.cloudflare.com/<account id>/…`).
+3. Guárdalos como secretos del repositorio, en GitHub (**Settings → Secrets and variables →
+   Actions → New repository secret**) o con la CLI de GitHub desde la raíz del repositorio:
+
+   ```powershell
+   gh secret set CLOUDFLARE_API_TOKEN
+   gh secret set CLOUDFLARE_ACCOUNT_ID
+   ```
+
+   Cada comando pide el valor sin mostrarlo en pantalla.
+4. Corre el workflow una vez a mano (**Run workflow**) o haz un push, y revisa que termine
+   en verde. Cloudflare lista el despliegue con el commit de GitHub
+   (`npx wrangler pages deployment list --project-name flashnode`).
+
+Los cambios que no tocan `web/` (la app de escritorio, los README) no vuelven a publicar la
+web. La Ruta 2 sigue sirviendo para publicar a mano o en `preview`.
 
 ## Las Functions y la IA gratuita
 
@@ -115,8 +152,8 @@ no se incluye configuración para él.
   `/firmware/catalog.json` solo 5 minutos y `/sw.js` nunca (`no-cache`).
 * **Service worker**: el nombre de la caché incluye la versión y un hash de los
   archivos; las versiones antiguas se borran al activar la nueva.
-* La Ruta 2 (Wrangler) se probó contra una cuenta real de Cloudflare. La Ruta 1 (Git) y
-  Netlify no; en Netlify las Functions de `functions/` no funcionan (son de Cloudflare), así
+* La Ruta 2 (Wrangler) se probó contra una cuenta real de Cloudflare, y la Ruta 3 usa
+  los mismos comandos. La Ruta 1 (Git) y Netlify no; en Netlify las Functions de `functions/` no funcionan (son de Cloudflare), así
   que Proyecto con releases, los paquetes `mip` y la IA de Z.ai/gratuita no estarán disponibles.
 * Si una pestaña quedó abierta durante un despliegue, la app recarga sola una vez al no
   encontrar los archivos de la versión anterior.

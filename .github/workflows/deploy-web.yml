@@ -1,0 +1,77 @@
+# Publica FlashNode Web en Cloudflare Pages (https://flashnode.pages.dev) en cada push a main
+# que toque web/. Corre las pruebas y el build completo (con el firmware verificado) antes de
+# subir nada: si algo falla, el sitio publicado no cambia. Los secretos se revisan después del
+# build, así una ejecución sin ellos igual prueba todo en Linux.
+#
+# Necesita dos secretos del repositorio (Settings -> Secrets and variables -> Actions):
+#   CLOUDFLARE_API_TOKEN   token con el permiso "Account > Cloudflare Pages > Edit"
+#   CLOUDFLARE_ACCOUNT_ID  ID de la cuenta de Cloudflare
+# Pasos en web/DEPLOY.md, "Ruta 3".
+
+name: Publicar web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - '.github/workflows/deploy-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un despliegue a la vez; el siguiente espera en lugar de cancelar uno a medias.
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Pruebas, build y publicación
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar Node 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Pruebas
+        run: npm test
+
+      - name: Build (descarga y verifica el firmware, chequeo de tipos)
+        run: npm run build
+
+      - name: Comprobar los secretos de Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=0
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Falta el secreto $name. Ver web/DEPLOY.md, Ruta 3."
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Publicar en Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler pages deploy dist --project-name flashnode --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
