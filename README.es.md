@@ -13,6 +13,8 @@
   &nbsp;·&nbsp;
   <a href="https://flashnode.pages.dev/?demo=esp32s3&lang=es">Probar sin placa</a>
   &nbsp;·&nbsp;
+  <a href="https://youtu.be/oZS0Ac0IGLY">Ver el video</a>
+  &nbsp;·&nbsp;
   <a href="https://github.com/gttealainctorw/FlashNode/releases/latest">Descargar para Windows</a>
   &nbsp;·&nbsp;
   <a href="web/README.md">Documentación</a>
@@ -41,6 +43,12 @@ borra, escribe, verifica y reinicia la placa. No necesitas Python, esptool ni un
   <img src="docs/assets/demo.es.webp" alt="FlashNode Web grabando MicroPython en una ESP32-S3 simulada: progreso por segmentos con velocidad y tiempo restante, y al final el resultado Listo en dorado y el registro" width="100%">
   <br>
   <sub>Una ejecución real de la app web en modo demostración: detección, comprobación SHA-256, escritura, verificación y listo.</sub>
+</div>
+
+<div align="center">
+  <a href="https://youtu.be/oZS0Ac0IGLY"><img src="docs/assets/video.webp" alt="Ver el video de FlashNode en YouTube: graba placas ESP32 desde el navegador, sin instalar nada" width="640"></a>
+  <br>
+  <sub>▶ <a href="https://youtu.be/oZS0Ac0IGLY">Ver el video en YouTube</a> (en inglés): programa, codifica y prueba placas ESP32 desde el navegador. Sin instalar nada.</sub>
 </div>
 
 ## Empieza en un minuto

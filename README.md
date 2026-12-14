@@ -13,6 +13,8 @@
   &nbsp;·&nbsp;
   <a href="https://flashnode.pages.dev/?demo=esp32s3">Try it without a board</a>
   &nbsp;·&nbsp;
+  <a href="https://youtu.be/oZS0Ac0IGLY">Watch the video</a>
+  &nbsp;·&nbsp;
   <a href="https://github.com/gttealainctorw/FlashNode/releases/latest">Download for Windows</a>
   &nbsp;·&nbsp;
   <a href="web/README.md">Docs</a>
@@ -41,6 +43,12 @@ verifies and resets it. You do not need Python, esptool or a toolchain. It runs 
   <img src="docs/assets/demo.webp" alt="FlashNode Web writing MicroPython onto a simulated ESP32-S3: segmented progress with speed and time left, then the gold Done result and the log" width="100%">
   <br>
   <sub>A real run of the web app in demo mode: detection, SHA-256 check, write, verify, done.</sub>
+</div>
+
+<div align="center">
+  <a href="https://youtu.be/oZS0Ac0IGLY"><img src="docs/assets/video.webp" alt="Watch the FlashNode video on YouTube: flash ESP32 boards in your browser, no installs" width="640"></a>
+  <br>
+  <sub>▶ <a href="https://youtu.be/oZS0Ac0IGLY">Watch the video on YouTube</a>: flash, code and test ESP32 boards from the browser. No installs.</sub>
 </div>
 
 ## Start in a minute
